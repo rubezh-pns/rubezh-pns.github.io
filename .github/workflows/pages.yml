@@ -21,13 +21,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download pages-public-v2 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
-          echo '9cd052ee5c60ee6b2e81afa6139fc1b0bb827e49cb1c45faba16f807a2dc5512  rubezh-public-pages.zip' | sha256sum --check --strict
+          gh release download pages-social-pilot-v1 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
+          echo 'b04d8476b767712aabc52c8f1bb1a944ea7267afb40ca42d8d56b76e79e3e6f2  rubezh-public-pages.zip' | sha256sum --check --strict
           python3 - <<'PY'
           from pathlib import Path, PurePosixPath
           import stat, zipfile
           roots = {'en','pns-art','pns-extra','pns-events','pns-march','pns-guide','pns-secrets','pns-resources','pns-glossary','pns-heroes','pns-updates','pns-tools'}
-          banned = {'wk','admin','backup','pns-social','pns-radio','pns-v1'}
+          banned = {'wk','admin','backup','pns-radio','pns-v1'}
+          social = {'pns-social/index.html','pns-social/social-profile176.css','pns-social/social-sound176-v1.js','pns-social/rubezh_ping.wav','pns-social/guide-atlas-at-dawn.png'}
           files = set()
           with zipfile.ZipFile('rubezh-public-pages.zip') as archive:
               for item in archive.infolist():
@@ -37,10 +38,10 @@ jobs:
                   assert all(p and not p.startswith('.') and p.lower() not in banned for p in parts), name
                   assert chr(92) not in name and ':' not in name and name not in files, name
                   assert not stat.S_ISLNK(item.external_attr >> 16), name
-                  assert name == 'index.html' or (len(parts) > 1 and parts[0] in roots), name
-                  assert PurePosixPath(name).suffix.lower() in {'.html','.css','.js','.png','.webp','.svg'}, name
+                  assert name in social or name == 'index.html' or (len(parts) > 1 and parts[0] in roots), name
+                  assert name in social or PurePosixPath(name).suffix.lower() in {'.html','.css','.js','.png','.webp','.svg'}, name
                   files.add(name)
-              assert len(files) == 170 and {'index.html','en/index.html'} <= files
+              assert len(files) == 175 and (social | {'index.html','en/index.html'}) <= files
               for name in sorted(files):
                   dest = Path('dist').joinpath(*name.split('/'))
                   dest.parent.mkdir(parents=True, exist_ok=True)
