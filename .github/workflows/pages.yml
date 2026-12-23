@@ -21,8 +21,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download pages-glossary-share-20261223 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
-          echo '3f0972f64bc8e3d08fe199b3b781b4966c7306c5772b770ff4275d65f429da11  rubezh-public-pages.zip' | sha256sum --check --strict
+          gh release download pages-glossary-share-20261223-v2 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
+          echo '71d077354808782c4c073bf7555601848b760c0ab012f238797ff2bb3fcf57c3  rubezh-public-pages.zip' | sha256sum --check --strict
           python3 - <<'PY'
           from pathlib import Path, PurePosixPath
           import stat, zipfile
@@ -41,7 +41,7 @@ jobs:
                   assert name in social or name == 'index.html' or (len(parts) > 1 and parts[0] in roots), name
                   assert name in social or PurePosixPath(name).suffix.lower() in {'.html','.css','.js','.png','.webp','.svg'}, name
                   files.add(name)
-              assert len(files) == 232 and (social | {'index.html','en/index.html'}) <= files
+              assert len(files) == 233 and (social | {'index.html','en/index.html'}) <= files
               for name in sorted(files):
                   dest = Path('dist').joinpath(*name.split('/'))
                   dest.parent.mkdir(parents=True, exist_ok=True)
