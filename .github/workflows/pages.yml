@@ -21,8 +21,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download pages-sky-tundra-calendar-alarm-v41-20261225 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
-          echo 'e751884d229f0be8d1848a9f27ec9ad83233a7992901fbb1a50d484bbce889bc  rubezh-public-pages.zip' | sha256sum --check --strict
+          gh release download pages-winter-gallery-favorites-v42-20261225 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
+          echo '0eb53f04c1d17ecccad662d7cf9637963882e5309ce7afaa09c71aac07ff0637  rubezh-public-pages.zip' | sha256sum --check --strict
           python3 - <<'PY'
           from pathlib import Path, PurePosixPath
           import stat, zipfile
