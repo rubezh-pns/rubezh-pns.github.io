@@ -81,3 +81,18 @@ html.rb-ny #social .panel,html.rb-ny #social .card,html.rb-ny #welcome{border-co
 html.rb-ny button.primary{box-shadow:0 0 14px #ffc85a99!important}
 html.rb-ny #social-nav .nav-button[aria-current=page] svg{filter:drop-shadow(0 0 6px #ffd27a)}
 @media(prefers-reduced-motion:reduce){#rb-ny-garland i{animation:none}}
+/* удобства переписки */
+.rb-quick{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;grid-column:1/-1;flex:1 0 100%;width:100%;min-width:0;order:-1}
+.rb-quick button{flex:1 0 40px;min-width:40px;min-height:38px;padding:0;font-size:1.15rem;line-height:1;border:1px solid #ffffff26;border-radius:999px;background:#ffffff12;color:#fff;cursor:pointer}
+.rb-quick button:active{transform:scale(1.18)}
+.rb-quick .rb-quick-size{font-size:.85rem;font-weight:700}
+#dm-body,#rb-g-body,#rb-sc-reply-body{resize:none;max-height:140px}
+.dm-card,.rb-g-message,.rb-sc-bubble{touch-action:pan-y;transition:transform .15s}
+.rb-swipe-ready{box-shadow:-6px 0 0 #ffd27a,0 0 18px #ffc85a80!important}
+html[data-rb-chat-size=l] :is(#dm .dm-body,#rb-sc-chat .rb-sc-bubble>p,.rb-g-message p,#dm-body,#rb-g-body,#rb-sc-reply-body){font-size:18px!important}
+html[data-rb-chat-size=xl] :is(#dm .dm-body,#rb-sc-chat .rb-sc-bubble>p,.rb-g-message p,#dm-body,#rb-g-body,#rb-sc-reply-body){font-size:21px!important}
+/* открытый диалог: без нижней панели, снег приглушён */
+body:has(#screen-messages:not([hidden]) :is(#dm,#rb-sc-chat):not([hidden])) #social #social-nav{display:none}
+body:has(#screen-messages:not([hidden]) :is(#dm,#rb-sc-chat):not([hidden])) #rb-ny-snow{opacity:.3}
+#dm>#dm-form#dm-form{grid-template-areas:"quick" "label" "text" "actions" "status" "check" "emoji"}
+#dm #dm-form .rb-quick{grid-area:quick}
