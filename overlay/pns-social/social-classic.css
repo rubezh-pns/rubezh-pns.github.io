@@ -56,3 +56,28 @@ body:has(#screen-profile[hidden]) #profile-hero{display:none}
 .rb-feed-more[open]>summary::before{content:"▾"}
 @media(max-width:700px){#social-nav .nav-button[data-view=activity] .nav-label{font-size:.6rem;letter-spacing:-.02em;overflow-wrap:normal!important}}
 @media(max-width:480px){#network-edition{display:none}}
+/* панель вкладок читается при любой личной теме */
+@media(max-width:700px){
+ #social #social-nav,body.rb-japan-scene #social #social-nav{background:#10202af2!important;border-color:#e8c77a!important}
+ #social #social-nav nav .nav-button,body.rb-japan-scene #social #social-nav nav .nav-button{background:transparent!important;color:#eef6f8!important;border-color:transparent!important;opacity:1!important}
+ #social #social-nav nav .nav-button[aria-current=page],body.rb-japan-scene #social #social-nav nav .nav-button[aria-current=page]{background:#ffd9801f!important;color:#ffe2a0!important;box-shadow:0 0 14px #ffc85a66,inset 0 -3px #ffd27a!important}
+ #social #social-nav .nav-button :is(svg,.nav-label){color:inherit!important;opacity:1!important}
+}
+/* новогоднее свечение */
+#rb-ny-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
+#rb-ny-snow[hidden],#rb-ny-garland[hidden]{display:none}
+.topbar{position:relative}
+#rb-ny-toggle{min-width:44px;min-height:40px;padding:0;font-size:1.25rem;color:#eaf8ff}
+#rb-ny-garland{position:absolute;left:0;right:0;bottom:-7px;display:flex;justify-content:space-around;pointer-events:none;z-index:56;border-top:1px solid #9fc9b066}
+#rb-ny-garland i{width:8px;height:11px;margin-top:1px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 7px 2px var(--c),0 0 16px 4px var(--c);animation:rb-ny-blink 2.4s ease-in-out infinite;--c:#ff5d6c}
+#rb-ny-garland i:nth-child(4n+2){--c:#ffd35c;animation-delay:.6s}
+#rb-ny-garland i:nth-child(4n+3){--c:#4fe3a1;animation-delay:1.2s}
+#rb-ny-garland i:nth-child(4n){--c:#63bdff;animation-delay:1.8s}
+@keyframes rb-ny-blink{50%{opacity:.45}}
+html.rb-ny .topbar .brand{text-shadow:0 0 10px #ffe7a8aa}
+html.rb-ny .topbar .brand img{filter:drop-shadow(0 0 7px #e9ffa0)}
+html.rb-ny #social .screen-title h2,html.rb-ny #welcome h1,html.rb-ny #signin-title{text-shadow:0 0 8px #ffd98099,0 0 22px #ffb84d66}
+html.rb-ny #social .panel,html.rb-ny #social .card,html.rb-ny #welcome{border-color:#ffd9808c!important;box-shadow:0 0 0 1px #ffd9801f,0 0 18px #7fd4ff33,inset 0 1px 0 #ffffff1f!important}
+html.rb-ny button.primary{box-shadow:0 0 14px #ffc85a99!important}
+html.rb-ny #social-nav .nav-button[aria-current=page] svg{filter:drop-shadow(0 0 6px #ffd27a)}
+@media(prefers-reduced-motion:reduce){#rb-ny-garland i{animation:none}}
