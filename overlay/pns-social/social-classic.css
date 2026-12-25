@@ -55,3 +55,4 @@ body:has(#screen-profile[hidden]) #profile-hero{display:none}
 .rb-feed-more>summary::before{content:"▸"}
 .rb-feed-more[open]>summary::before{content:"▾"}
 @media(max-width:700px){#social-nav .nav-button[data-view=activity] .nav-label{font-size:.6rem;letter-spacing:-.02em;overflow-wrap:normal!important}}
+@media(max-width:480px){#network-edition{display:none}}
