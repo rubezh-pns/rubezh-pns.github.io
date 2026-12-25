@@ -21,8 +21,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download pages-winter-world-clocks-v82-20261226 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
-          echo '29d3f7f90100db4abee307f6ae87b9156bfec746e980c72f113eb16515b37105  rubezh-public-pages.zip' | sha256sum --check --strict
+          gh release download pages-favorite-chats-v83-20261226 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
+          echo '98b2fcc86af20d9288eec195ae3dafa7636a2500776554fff8df1dd5cb6cfb2b  rubezh-public-pages.zip' | sha256sum --check --strict
           python3 - <<'PY'
           from pathlib import Path, PurePosixPath
           import stat, zipfile
