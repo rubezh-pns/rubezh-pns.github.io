@@ -2,7 +2,7 @@ name: Publish public fan site
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/pages.yml']
+    paths: ['.github/workflows/pages.yml', 'overlay/**']
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -46,6 +46,23 @@ jobs:
                   dest = Path('dist').joinpath(*name.split('/'))
                   dest.parent.mkdir(parents=True, exist_ok=True)
                   dest.write_bytes(archive.read(name))
+          PY
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          persist-credentials: false
+      - name: Apply social layout overlay
+        run: |
+          cp src/overlay/pns-social/social-classic.css src/overlay/pns-social/social-classic.js dist/pns-social/
+          python3 -I - <<'PY'
+          from pathlib import Path
+          page = Path('dist/pns-social/index.html')
+          text = page.read_text(encoding='utf-8')
+          assert '</head>' in text and '</body>' in text
+          v = '${{ github.sha }}'
+          text = text.replace('</head>', f'<link rel="stylesheet" href="./social-classic.css?v={v}"></head>', 1)
+          head, _, tail = text.rpartition('</body>')
+          page.write_text(f'{head}<script defer src="./social-classic.js?v={v}"></script></body>{tail}', encoding='utf-8')
           PY
       - uses: actions/upload-pages-artifact@v4
         with:

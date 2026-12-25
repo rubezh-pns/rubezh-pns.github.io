@@ -1,0 +1,57 @@
+/* Рубеж: компактная раскладка. Подключается последней, откатывается удалением одной строки <link>. */
+#social .screen-title .eyebrow,#feed-results-link,#feed-title~.rb-classic-subtitle{display:none}
+#social .screen-title{margin-block:.25rem .6rem;align-items:center}
+#social .screen-title h2{font-size:1.35rem;margin:0}
+body:has(#social:not([hidden])) .rb-winter-bar{display:none}
+body:has(#screen-profile[hidden]) #profile-hero{display:none}
+#publish{padding:.75rem;gap:.5rem}
+#publish #new-post{min-height:3.2rem}
+#publish #rb-wall-photo-hint,#publish #post-draft-hint{font-size:.72rem;opacity:.75}
+/* подробности о фото и черновике видны, когда человек начал писать */
+#publish:not(:focus-within) #rb-wall-photo-hint,#publish:not(:focus-within) .post-draft-meta{display:none}
+#publish .rb-wall-photo-compose{border:0;background:none;padding:0;margin:0}
+@media(max-width:700px){
+ #social{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ #social #social-nav{position:fixed!important;inset:auto 0 0 0!important;z-index:60;margin:0;border-width:1px 0 0;border-radius:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:#17242b}
+ #social-nav>*:not(nav):not(.member-skip){display:none!important}
+ #social #social-nav nav{display:flex!important;overflow-x:auto!important;gap:2px;scrollbar-width:none}
+ #social #social-nav nav .nav-button{flex:0 0 20%;min-height:52px;font-size:.66rem;border-color:transparent;position:relative}
+ #social #social-nav .nav-button[hidden]{display:none!important}
+ #social #social-nav .nav-button svg{width:22px;height:22px}
+ #social-nav .nav-button[data-view=feed]{order:1}
+ #social-nav .nav-button[data-view=messages]{order:2}
+ #social-nav .nav-button[data-view=friends]{order:3}
+ #social-nav #rb-classic-groups{order:4}
+ #social-nav .nav-button[data-view=profile]{order:5}
+ #social-nav .nav-button:not([data-view=feed],[data-view=messages],[data-view=friends],[data-view=profile],#rb-classic-groups){order:6}
+ /* не перекрывать поле ввода, когда открыта клавиатура */
+ body:has(#social :is(textarea,input:not([type=checkbox],[type=radio])):focus) #social-nav{display:none}
+}
+#social #publish{display:flex;flex-wrap:wrap;align-items:center}
+#publish>*{flex:1 0 100%;min-width:0;margin-block:0}
+#publish>.rb-feed-emoji-tools,#publish>.rb-wall-photo-compose{flex:0 0 auto}
+#publish:has(.rb-wall-photo-compose img:not([hidden])) .rb-wall-photo-compose,#publish:focus-within>.rb-wall-photo-compose{flex-basis:100%}
+@media(max-width:700px){#social #social-nav nav .nav-button{flex-basis:18.2%}}
+/* пять главных вкладок: уведомления должны быть видны без прокрутки */
+@media(max-width:700px){
+ #social-nav .nav-button[data-view=activity]{order:4!important}
+ #social-nav #rb-classic-groups{order:6!important}
+}
+/* страница входа: вход виден на первом экране телефона */
+#welcome .eyebrow{display:none}
+@media(max-width:700px){
+ body:has(#welcome:not([hidden])) .rb-winter-bar{display:none}
+ #welcome .social-feature-list{display:none}
+ #welcome .welcome-art{min-height:0;padding-block:1rem}
+ #welcome .welcome-art h1{font-size:1.9rem;margin-block:0 .4rem}
+ #welcome .welcome-intro{margin-block:.3rem .6rem;font-size:.92rem}
+ #welcome .signin{padding-top:1rem}
+ /* сначала поля входа, потом справка */
+ #account-entry{display:flex;flex-direction:column}
+ #account-entry>.rb-english-start{order:9}
+}
+.rb-feed-more{margin-block:.5rem 0}
+.rb-feed-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.5rem;font-weight:650}
+.rb-feed-more>summary::before{content:"▸"}
+.rb-feed-more[open]>summary::before{content:"▾"}
+@media(max-width:700px){#social-nav .nav-button[data-view=activity] .nav-label{font-size:.6rem;letter-spacing:-.02em;overflow-wrap:normal!important}}
