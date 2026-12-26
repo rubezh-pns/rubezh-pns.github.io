@@ -182,3 +182,34 @@ html.rb-ny #social .screen-title h2{background:linear-gradient(90deg,#fff3d6,#ff
 #rb-group-dialog #rb-g-compose>.rb-fun-toggle{grid-column:4!important}#rb-group-dialog #rb-g-compose>#rb-g-emoji{grid-column:5!important}#rb-group-dialog #rb-g-compose>#rb-g-send{grid-column:6!important}
 /* наклейка без подложки-пузыря */
 #dm #dm-list .dm-card.dm-card:has(.rb-sticker),#rb-group-dialog #rb-g-history .rb-g-message.rb-g-message:has(.rb-sticker){background:transparent!important;box-shadow:none!important}
+/* ===== окно диалога ===== */
+form.rb-composer.rb-composer.rb-composer{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:6px!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;background:#132033fa!important;border-top:1px solid #ffffff14!important}
+form.rb-composer>*{order:1;flex:1 0 100%;min-width:0;margin:0!important}
+form.rb-composer>[hidden]{display:none!important}
+form.rb-composer>.rb-fun{order:2}
+form.rb-composer>.rb-tray{order:3;display:none;justify-content:space-around;gap:6px;padding:6px 0;border-radius:16px;background:#ffffff0d;animation:rb-pop .2s ease-out}
+form.rb-composer.rb-tray-open>.rb-tray{display:flex}
+.rb-tray button{flex:1;min-width:0!important;width:auto!important;max-width:none!important;min-height:50px}
+form.rb-composer.rb-composer>.rb-plus{order:4;flex:0 0 42px!important;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:#ffffff14;color:#dbe8ff;font-size:1.7rem;line-height:1;cursor:pointer;transition:transform .2s}
+form.rb-composer.rb-tray-open>.rb-plus{transform:rotate(45deg)}
+form.rb-composer.rb-composer>textarea{order:5;flex:1 1 0!important;width:auto!important;min-height:42px!important;height:42px;padding:9px 16px!important;border-radius:22px!important;border:1px solid #ffffff1f!important;background:#0c1626!important;color:#f3f7ff!important;line-height:1.4}
+form.rb-composer.rb-composer>.rb-fun-toggle{order:6;flex:0 0 42px!important;width:42px!important;min-width:42px;height:42px;min-height:42px;border-radius:50%!important}
+form.rb-composer>.rb-fun-toggle span{display:none}form.rb-composer>.rb-fun-toggle b{font-size:1.45rem}
+form.rb-composer.rb-composer>:is(#dm-send,#rb-g-send,button[type=submit].primary){order:7;flex:0 0 42px!important;width:42px!important;min-width:42px;height:42px;min-height:42px;padding:0!important;border-radius:50%!important;display:grid;place-items:center}
+form.rb-composer>#rb-sc-reply-emoji-panel,form.rb-composer>:is(#dm-send-status,#dm-send-check,#rb-g-status,#dm-emoji-menu,#rb-g-emoji-panel){order:9}
+form.rb-composer>:is(.dm-compose-label,label,.dm-compose-bar){display:none!important}
+form.rb-composer>p:empty{display:none}
+#rb-sc-reply.rb-composer>button[type=submit]{font-size:0}#rb-sc-reply.rb-composer>button[type=submit]::before{content:'➤';font-size:1.1rem}
+/* шапка и лента */
+#rb-group-dialog:has(#rb-g-chat-view:not([hidden])) #rb-g-close{display:none}
+.rb-g-message.rb-cont>header,.dm-card.rb-cont>header,.rb-sc-bubble.rb-cont>header{display:none!important}
+.rb-g-message.rb-cont.rb-cont,.dm-card.rb-cont.rb-cont{margin-top:-5px!important}
+.rb-g-message.rb-more .rb-g-chat-avatar,.dm-card.rb-more .rb-dm-message-avatar{visibility:hidden}
+/* список диалогов и бесед */
+#threads>button,#threads [data-thread-key],#threads [data-rb-inbox-key]{width:100%;min-height:68px;border-radius:14px!important;border:0!important;border-bottom:1px solid #ffffff12!important;background:transparent!important;text-align:left;transition:background .2s}
+#threads>button:hover,#threads>button:active{background:#ffffff12!important}
+#threads :is(img,[class*=avatar],[class*=emblem]){border-radius:50%!important}
+.rb-g-card{border-radius:18px!important;border:1px solid #ffffff14!important;background:#172538e6!important;padding:12px!important;margin-block:8px!important}
+.rb-g-card-top{display:flex;gap:12px;align-items:center}.rb-g-card-top h4{margin:0;font-size:1.05rem}.rb-g-card-top p{margin:2px 0 0;font-size:.8rem;opacity:.7}
+.rb-g-list-emblem{flex:0 0 54px;width:54px;height:54px;border-radius:50%!important;overflow:hidden;box-shadow:0 0 0 2px #ffd27a88}
+#dm #dm-form .rb-tray>button,#rb-group-dialog #rb-g-compose .rb-tray>button{flex:1 1 0!important;width:auto!important;max-width:none!important;height:54px;border:0!important;border-radius:14px!important;background:#ffffff0d!important;display:grid;place-items:center;align-content:center}
