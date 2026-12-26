@@ -53,14 +53,14 @@ jobs:
           persist-credentials: false
       - name: Apply social layout overlay
         run: |
-          cp src/overlay/pns-social/social-classic.css src/overlay/pns-social/social-professional.css src/overlay/pns-social/social-classic.js src/overlay/pns-social/social-newyear.js src/overlay/pns-social/social-chat.js src/overlay/pns-social/social-fun.js src/overlay/pns-social/social-dialogs.js dist/pns-social/
+          cp src/overlay/pns-social/social-classic.css src/overlay/pns-social/social-professional.css src/overlay/pns-social/social-enhancements.css src/overlay/pns-social/social-classic.js src/overlay/pns-social/social-newyear.js src/overlay/pns-social/social-chat.js src/overlay/pns-social/social-fun.js src/overlay/pns-social/social-dialogs.js src/overlay/pns-social/social-enhancements.js dist/pns-social/
           python3 -I - <<'PY'
           from pathlib import Path
           page = Path('dist/pns-social/index.html')
           text = page.read_text(encoding='utf-8')
           assert '</head>' in text and '</body>' in text
           v = '${{ github.sha }}'
-          text = text.replace('</head>', f'<link rel="stylesheet" href="./social-classic.css?v={v}"><link rel="stylesheet" href="./social-professional.css?v={v}"></head>', 1)
+          text = text.replace('</head>', f'<link rel="stylesheet" href="./social-classic.css?v={v}"><link rel="stylesheet" href="./social-professional.css?v={v}"><link rel="stylesheet" href="./social-enhancements.css?v={v}"></head>', 1)
           # фото в переписке видны сразу: добавляем один вызов в штатную отрисовку фото
           js = Path('dist/pns-social/social-sound176-v1.js')
           code = js.read_text(encoding='utf-8')
@@ -72,7 +72,7 @@ jobs:
           else:
               print('::warning::inline photo hook not applied: photo renderer changed')
           head, _, tail = text.rpartition('</body>')
-          page.write_text(f'{head}<script defer src="./social-classic.js?v={v}"></script><script defer src="./social-newyear.js?v={v}"></script><script defer src="./social-chat.js?v={v}"></script><script defer src="./social-fun.js?v={v}"></script><script defer src="./social-dialogs.js?v={v}"></script></body>{tail}', encoding='utf-8')
+          page.write_text(f'{head}<script defer src="./social-classic.js?v={v}"></script><script defer src="./social-newyear.js?v={v}"></script><script defer src="./social-chat.js?v={v}"></script><script defer src="./social-fun.js?v={v}"></script><script defer src="./social-dialogs.js?v={v}"></script><script defer src="./social-enhancements.js?v={v}"></script></body>{tail}', encoding='utf-8')
           PY
       - uses: actions/upload-pages-artifact@v4
         with:
