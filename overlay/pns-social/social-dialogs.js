@@ -21,9 +21,9 @@
  }
  /* подряд от одного человека: имя один раз, аватар у последнего */
  const MSG='.dm-card,.rb-g-message,.rb-sc-bubble';
- const who=m=>(m.classList.contains('mine')?'1|':'0|')+(m.querySelector(':scope > header strong, :scope > header .rb-g-sender-name')?.textContent||'');
+ const sameAuthor=(a,b)=>{try{return typeof window.rbSameRenderedAuthor==='function'&&window.rbSameRenderedAuthor(a,b)===true}catch{return false}};
  const group=host=>{let prev=null;for(const el of host.children){if(!el.matches(MSG)){prev=null;continue;}
-   const same=!!prev&&who(prev)===who(el);el.classList.toggle('rb-cont',same);el.classList.remove('rb-more');if(same)prev.classList.add('rb-more');prev=el;}};
+   const same=!!prev&&sameAuthor(prev,el);el.classList.toggle('rb-cont',same);el.classList.remove('rb-more');if(same)prev.classList.add('rb-more');prev=el;}};
  for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(!host)continue;
   new MutationObserver(()=>group(host)).observe(host,{childList:true});group(host);}
 })();
