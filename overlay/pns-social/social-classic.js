@@ -1,4 +1,6 @@
 (()=>{'use strict';
+ /* Visual layer is optional: the original dark overlay remains a fallback. */
+ document.documentElement.classList.add('rb-professional');
  const panel=document.querySelector('#screen-feed .feed-filter'),first=panel&&panel.querySelector('.rb-feed-extra'),status=document.getElementById('feed-filter-status');
  if(!first||!status)return;
  const box=document.createElement('details'),title=document.createElement('summary');
