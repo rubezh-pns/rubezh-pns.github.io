@@ -15,6 +15,7 @@
  const GAMES=[['🎲 Кубик',()=>'🎲 Выпало: '+(1+rnd(6))],['🪙 Монетка',()=>'🪙 '+pick(['Орёл','Решка'])],
   ['🔮 Шар ответов',()=>'🔮 '+pick(['Да, смело!','Скорее да','Звёзды пока молчат','Лучше подождать','Нет','Спроси после праздников'])],
   ['🎁 Подарок дня',()=>'🎁 Мне выпал подарок: '+pick(['мешок мандаринов','тёплый плед','удача на рейде','лишний выходной','верный союзник','гора оливье'])]];
+ const cardYear=document.documentElement.dataset.rbSeasonYear||String(new Date().getFullYear());
  const CARDS=[['С Новым годом!','#0b2a4a','#123f63','🎄'],['С наступающим!','#3b0d1e','#7a1f2f','🎅'],['Счастья и удачи!','#0d3b2e','#14604a','🎁'],
   ['Тепла и уюта','#2a1a46','#4d2f6e','⛄'],['С Рождеством!','#101b3d','#2c3f7a','⭐'],['Альянс, с праздником!','#241c12','#5a4321','🛡️']];
  const draw=(c,[title,a,b,icon],size)=>{c.width=c.height=size;const x=c.getContext('2d'),u=size/800;x.scale(u,u);
@@ -24,7 +25,7 @@
   ['#ff5d6c','#ffd35c','#4fe3a1','#63bdff'].forEach((col,k)=>{for(let i=k;i<20;i+=4){const px=20+i*40,py=50+Math.sin(i/19*3.14)*40;x.shadowColor=x.fillStyle=col;x.shadowBlur=24;x.beginPath();x.arc(px,py,11,0,6.29);x.fill();}});
   x.shadowBlur=0;x.textAlign='center';x.textBaseline='middle';x.font='270px sans-serif';x.fillStyle='#fff';x.fillText(icon,400,350);
   x.shadowColor='#ffcf6e';x.shadowBlur=28;x.fillStyle='#fff6dd';let f=76;do{x.font=`700 ${f}px sans-serif`;f-=2;}while(x.measureText(title).width>720);x.fillText(title,400,610);
-  x.shadowBlur=0;x.font='600 30px sans-serif';x.fillStyle='#ffffffb0';x.fillText('РУБЕЖ · 2027',400,725);return c;};
+  x.shadowBlur=0;x.font='600 30px sans-serif';x.fillStyle='#ffffffb0';x.fillText(`РУБЕЖ · ${cardYear}`,400,725);return c;};
  const sendCard=(photoButton,card)=>{draw(d.createElement('canvas'),card,800).toBlob(blob=>{if(!blob)return;photoButton.click();
    const dialog=$('rb-photo-dialog'),input=$('rb-photo-input');if(!dialog?.open||!input)return;
    const box=new DataTransfer();box.items.add(new File([blob],'otkrytka.png',{type:'image/png'}));input.files=box.files;input.dispatchEvent(new Event('change',{bubbles:true}));},'image/png');};

@@ -1,4 +1,6 @@
 (()=>{'use strict';
+ /* Светлая тема включается даже там, где фильтры ленты отсутствуют. */
+ document.documentElement.classList.add('rb-classic-vk');
  const panel=document.querySelector('#screen-feed .feed-filter'),first=panel&&panel.querySelector('.rb-feed-extra'),status=document.getElementById('feed-filter-status');
  if(!first||!status)return;
  const box=document.createElement('details'),title=document.createElement('summary');
