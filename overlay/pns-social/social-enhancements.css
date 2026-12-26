@@ -212,3 +212,100 @@ html.rb-enhanced.rb-nav-hidden #social #social-nav { transform: translateY(110%)
  }
  html.rb-enhanced .rb-progress-fill { transform: none !important; width: 100% !important; opacity: .65; }
 }
+
+/* Conversation repair: full usable history and an unobstructed composer.
+   Applies to the native three chat surfaces; preserves image themes. */
+html.rb-enhanced body #screen-messages:not([hidden]) #dm:not([hidden]) {
+ padding:0!important;
+}
+html.rb-enhanced body #screen-messages:not([hidden]) #dm:not([hidden]) #dm-list,
+html.rb-enhanced body #rb-group-dialog[open] #rb-g-chat-view:not([hidden]) #rb-g-history {
+ flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+ overflow:auto!important;overscroll-behavior:contain;
+}
+html.rb-enhanced body #dm #dm-list {border:0!important; border-radius:0!important;}
+html.rb-enhanced body #dm #dm-form,html.rb-enhanced body #rb-group-dialog #rb-g-compose,
+html.rb-enhanced body #rb-sc-chat #rb-sc-reply {flex:0 0 auto;min-width:0;}
+html.rb-enhanced body :is(#dm-body,#rb-g-body,#rb-sc-reply-body) {
+ resize:none!important;max-height:min(140px,32dvh)!important;font-size:16px;box-sizing:border-box;
+}
+html.rb-enhanced body #dm #dm-list .dm-card .rb-dm-message-footer,
+html.rb-enhanced body #rb-group-dialog #rb-g-history .rb-g-message .rb-g-message-footer {
+ min-height:36px!important;height:auto!important;display:flex!important;align-items:center!important;
+ justify-content:flex-end!important;flex-wrap:wrap!important;gap:3px!important;margin:2px 0 0!important;
+}
+html.rb-enhanced body :is(#dm-list .dm-card .rb-dm-message-footer,#rb-g-history .rb-g-message .rb-g-message-footer) time,
+html.rb-enhanced body #rb-sc-history .rb-sc-message-time {
+ flex:0 0 auto;white-space:nowrap;line-height:1.2;font-size:.72rem;
+}
+html.rb-enhanced body :is(#dm-list .dm-card .rb-dm-message-footer,#rb-g-history .rb-g-message .rb-g-message-footer,#rb-sc-history .rb-sc-bubble) time[data-rb-clock] {
+ font-size:0!important;white-space:nowrap;
+}
+html.rb-enhanced body :is(#dm-list .dm-card .rb-dm-message-footer,#rb-g-history .rb-g-message .rb-g-message-footer,#rb-sc-history .rb-sc-bubble) time[data-rb-clock]::after {
+ content:attr(data-rb-clock);font-size:.72rem;font-variant-numeric:tabular-nums;line-height:1.2;
+}
+html.rb-enhanced body #dm #dm-list .dm-card .rb-quick-reply,
+html.rb-enhanced body #rb-group-dialog #rb-g-history .rb-g-message .rb-quick-reply,
+html.rb-enhanced body #rb-sc-chat .rb-sc-bubble .rb-sc-quick,
+html.rb-enhanced body #dm #dm-list .dm-card .rb-dm-menu-trigger,
+html.rb-enhanced body #rb-group-dialog #rb-g-history .rb-g-message .rb-g-action-trigger {
+ box-sizing:border-box!important;flex:none!important;width:36px!important;height:36px!important;
+ min-width:36px!important;min-height:36px!important;padding:0!important;margin:0!important;
+ border:1px solid transparent!important;box-shadow:none!important;border-radius:10px!important;
+ background:transparent!important;color:inherit!important;font-size:1.06rem!important;
+}
+html.rb-enhanced body :is(.rb-quick-reply,.rb-sc-quick,.rb-dm-menu-trigger,.rb-g-action-trigger):focus-visible {
+ outline:2px solid #f5d394!important;outline-offset:1px;
+}
+html.rb-enhanced body :is(#dm-list .dm-card,#rb-g-history .rb-g-message,#rb-sc-history .rb-sc-bubble) .rb-read-receipt {
+ white-space:nowrap;flex:0 1 auto;font-size:.66rem;line-height:1.2;max-width:100%;
+}
+html.rb-enhanced body :is(#dm-list .dm-card,#rb-g-history .rb-g-message,#rb-sc-history .rb-sc-bubble) :is(.dm-body,p):not(.rb-sticker):not(.rb-bigemoji) {overflow-wrap:anywhere;word-break:normal;}
+@media(max-width:700px){
+ html.rb-enhanced.rb-sheet-open body :is(#dm-form,#rb-g-compose,#rb-sc-reply):has(>.rb-sheet-backdrop:not([hidden])) {
+  overflow:visible!important;position:relative!important;z-index:40!important;
+ }
+ html.rb-enhanced.rb-sheet-open body form.rb-composer > .rb-sheet-backdrop {z-index:900;position:fixed;inset:0;pointer-events:auto!important;}
+ html.rb-enhanced.rb-sheet-open body form.rb-composer > :is(.rb-fun,.rb-tray):not([hidden]) {
+  z-index:1000!important;pointer-events:auto!important;max-width:calc(100% - 24px)!important;
+  animation:none!important;transform:none!important;
+ }
+ html.rb-enhanced.rb-sheet-open body form.rb-composer > .rb-fun .rb-fun-content {max-height:min(46dvh,400px)!important;overflow-y:auto!important;}
+ html.rb-enhanced body:has(#social:not([hidden]) #screen-messages:not([hidden]) #rb-sc[open]:not([hidden]) #rb-sc-chat:not([hidden])) {overflow:hidden;overscroll-behavior:none;}
+ html.rb-enhanced body:has(#social:not([hidden]) #screen-messages:not([hidden]) #rb-sc[open]:not([hidden]) #rb-sc-chat:not([hidden])) :is(.topbar,.footer,#social-nav) {visibility:hidden;}
+ html.rb-enhanced body #screen-messages:has(#rb-sc[open]:not([hidden]) #rb-sc-chat:not([hidden])) > :not(#rb-sc),
+ html.rb-enhanced body #rb-sc[open]:not([hidden]):has(#rb-sc-chat:not([hidden])) > :not(#rb-sc-chat) {visibility:hidden;}
+ html.rb-enhanced body #screen-messages:not([hidden]) #rb-sc[open]:not([hidden]) #rb-sc-chat:not([hidden]) {
+  position:fixed!important;z-index:140!important;inset:auto!important;top:var(--rb-sc-vtop,0px)!important;left:0!important;
+  width:100%!important;height:var(--rb-sc-vheight,100dvh)!important;max-height:var(--rb-sc-vheight,100dvh)!important;
+  min-height:0!important;box-sizing:border-box;display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;margin:0!important;padding:0!important;gap:0!important;border-radius:0!important;
+  box-shadow:0 0 0 100vmax #081015d9;visibility:visible;
+ }
+ html.rb-enhanced body #rb-sc-chat:not([hidden]) #rb-sc-history {flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;}
+ html.rb-enhanced body #rb-sc-chat:not([hidden]) > :not(#rb-sc-history) {flex:0 0 auto;}
+ html.rb-enhanced body #rb-sc-chat .rb-sc-comfort-head {position:relative;z-index:4;padding:8px 10px;}
+ html.rb-enhanced body #rb-sc-chat #rb-sc-search-panel:not([hidden]) {max-height:34dvh;overflow-y:auto;}
+ html.rb-enhanced body #rb-sc-chat #rb-sc-reply {border-radius:0!important;}
+}
+
+/* Accepted contacts use the same centered full chat on desktop. */
+@media(min-width:701px){
+ html.rb-enhanced body:has(#social:not([hidden]) #screen-messages:not([hidden]) #rb-sc[open]:not([hidden]) #rb-sc-chat:not([hidden])) {overflow:hidden;overscroll-behavior:none;}
+ html.rb-enhanced body:has(#social:not([hidden]) #screen-messages:not([hidden]) #rb-sc[open]:not([hidden]) #rb-sc-chat:not([hidden])) :is(.topbar,.footer,#social-nav) {visibility:hidden;}
+ html.rb-enhanced body #screen-messages:has(#rb-sc[open]:not([hidden]) #rb-sc-chat:not([hidden])) > :not(#rb-sc),
+ html.rb-enhanced body #rb-sc[open]:not([hidden]):has(#rb-sc-chat:not([hidden])) > :not(#rb-sc-chat) {visibility:hidden;}
+ html.rb-enhanced body #screen-messages:not([hidden]) #rb-sc[open]:not([hidden]) #rb-sc-chat:not([hidden]) {
+  position:fixed!important;z-index:140!important;inset:auto!important;
+  top:calc(var(--rb-sc-vtop,0px) + max(0px,(var(--rb-sc-vheight,100dvh) - 56rem)/2))!important;left:50%!important;transform:translateX(-50%);
+  width:min(100%,54rem)!important;height:min(var(--rb-sc-vheight,100dvh),56rem)!important;max-height:var(--rb-sc-vheight,100dvh)!important;
+  min-height:0!important;box-sizing:border-box;display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;margin:0!important;padding:0!important;gap:0!important;border-radius:16px!important;
+  box-shadow:0 0 0 100vmax #081015d9;visibility:visible;
+ }
+ html.rb-enhanced body #rb-sc-chat:not([hidden]) #rb-sc-history {flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;}
+ html.rb-enhanced body #rb-sc-chat:not([hidden]) > :not(#rb-sc-history) {flex:0 0 auto;}
+ html.rb-enhanced body #rb-sc-chat .rb-sc-comfort-head {position:relative;z-index:4;padding:8px 14px;}
+ html.rb-enhanced body #rb-sc-chat #rb-sc-search-panel:not([hidden]) {max-height:34dvh;overflow-y:auto;}
+ html.rb-enhanced body #rb-sc-chat #rb-sc-reply {border-radius:0!important;}
+}
