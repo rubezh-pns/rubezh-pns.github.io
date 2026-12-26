@@ -1,0 +1,433 @@
+/*
+ * Rubezh professional visual system.
+ * Loaded after social-classic.css; layout and behaviour stay in the original overlay.
+ */
+html.rb-professional {
+  color-scheme: dark;
+  --bg: #09111f;
+  --panel: #111d2e;
+  --panel-raised: #16263a;
+  --line: #293b52;
+  --text: #e8f0f8;
+  --dim: #9aabc0;
+  --accent: #7dd3fc;
+  --accent-strong: #38bdf8;
+  --accent-deep: #2563eb;
+  --muted: #17263a;
+  --green: #6ee7b7;
+  --surface-high: #1b2b40;
+  --surface-low: #0c1726;
+  --surface-line: #293b52;
+  --signal-blue: #7dd3fc;
+  --ink: #e8f0f8;
+  --shadow: 0 12px 32px rgba(0, 0, 0, .22);
+  --radius: 16px;
+}
+
+html.rb-professional body {
+  margin: 0;
+  background:
+    radial-gradient(1100px 560px at 82% -12%, rgba(56, 189, 248, .11), transparent 62%),
+    radial-gradient(850px 520px at -12% 18%, rgba(99, 102, 241, .08), transparent 60%),
+    var(--bg) !important;
+  color: var(--text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+html.rb-professional body ::selection { background: rgba(56, 189, 248, .28); color: #fff; }
+html.rb-professional body * { scrollbar-width: thin; scrollbar-color: #31445c transparent; }
+html.rb-professional body *::-webkit-scrollbar { width: 8px; height: 8px; }
+html.rb-professional body *::-webkit-scrollbar-thumb { background: #31445c; border-radius: 999px; }
+html.rb-professional body *::-webkit-scrollbar-track { background: transparent; }
+
+/* Header */
+html.rb-professional body .topbar {
+  background: rgba(9, 17, 31, .9) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, .18) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .2) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+html.rb-professional body .wrap,
+html.rb-professional body .topline { width: min(1240px, calc(100% - 40px)); }
+html.rb-professional body .topline { min-height: 72px; gap: 18px; }
+html.rb-professional body .brand { color: var(--text) !important; letter-spacing: .14em; }
+html.rb-professional body .brand small { color: var(--accent) !important; }
+html.rb-professional body .toplinks { gap: 8px; }
+html.rb-professional body .toplinks :is(a, button) {
+  color: #c5d5e5 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 9px !important;
+}
+html.rb-professional body .toplinks :is(a, button):hover { background: #16263a !important; color: #fff !important; }
+html.rb-professional body .topbar .status-tag {
+  color: #bfe7ff !important;
+  background: rgba(56, 189, 248, .1) !important;
+  border-color: rgba(125, 211, 252, .3) !important;
+}
+html.rb-professional body .topbar input { background: #0c1726 !important; color: var(--text) !important; }
+
+/* Layout and navigation */
+html.rb-professional body .workspace {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  padding-block: 24px 40px;
+}
+html.rb-professional body .content { min-width: 0; }
+html.rb-professional body #social #social-nav,
+html.rb-professional body .nav-panel {
+  background: rgba(17, 29, 46, .96) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow) !important;
+  padding: 10px !important;
+}
+html.rb-professional body .nav-panel { position: sticky !important; top: 20px !important; }
+html.rb-professional body .nav-panel nav { display: grid; gap: 6px; }
+html.rb-professional body #social #social-nav nav .nav-button,
+html.rb-professional body .nav-panel .nav-button {
+  min-height: 48px;
+  padding: 10px 12px !important;
+  background: transparent !important;
+  color: var(--dim) !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  font-weight: 600;
+  opacity: 1 !important;
+}
+html.rb-professional body #social #social-nav nav .nav-button:hover,
+html.rb-professional body .nav-panel .nav-button:hover {
+  background: #182a40 !important;
+  color: var(--text) !important;
+}
+html.rb-professional body #social #social-nav nav .nav-button[aria-current=page],
+html.rb-professional body .nav-panel .nav-button[aria-current=page] {
+  background: linear-gradient(135deg, rgba(56, 189, 248, .18), rgba(99, 102, 241, .14)) !important;
+  color: #bfe7ff !important;
+  border-color: rgba(125, 211, 252, .35) !important;
+  box-shadow: inset 3px 0 var(--accent-strong) !important;
+}
+html.rb-professional body #social #social-nav .nav-button .nav-label { color: inherit !important; }
+html.rb-professional body .nav-badge {
+  background: var(--accent-strong) !important;
+  color: #07111f !important;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, .25);
+}
+html.rb-professional body .sidebar-note { color: var(--dim) !important; border-top-color: var(--line) !important; }
+html.rb-professional body .sidebar-note strong { color: var(--green) !important; }
+
+/* Typography and surfaces */
+html.rb-professional body :is(h1, h2, h3, h4, h5, h6) { color: var(--text) !important; }
+html.rb-professional body :is(p, label, legend, summary, li) { color: var(--text) !important; }
+html.rb-professional body :is(small, .post-head time, .activity-item p, .thread-row p, .dm-card time, .sidebar-note, .saved-help, .saved-date, .activity-hint, .guest-note, .dm-tools p, .thread-filter-note, .comment-draft-status, .avatar-album-hint, .avatar-album-status, .photo-album-status, .player-load-state p, .rb-read-receipt) { color: var(--dim) !important; }
+html.rb-professional body :is(.eyebrow, .status-tag) { color: var(--accent) !important; }
+html.rb-professional body a { color: var(--accent) !important; }
+html.rb-professional body a:hover { color: #bae6fd !important; }
+html.rb-professional body :is(#social, #welcome) .screen-title { margin: 0 0 20px; align-items: flex-end; }
+html.rb-professional body #social .screen-title .eyebrow,
+html.rb-professional body #welcome .eyebrow {
+  display: block;
+  color: var(--accent) !important;
+  font-size: .7rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+html.rb-professional body #social .screen-title h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); letter-spacing: -.035em; }
+html.rb-professional body .screen-title p { color: var(--dim) !important; }
+
+html.rb-professional body :is(.panel, .compose, .post, .code-box, .empty, .card, .activity-item, .thread-row, .people-card, .player-card, .rb-g-card, .photo-album-entry, .avatar-album-card, .guest-search, .feed-filter, #publish, #dm, #rb-group-dialog, #rb-sc-chat) {
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+}
+html.rb-professional body #social .post,
+html.rb-professional body #social .panel { background: var(--panel) !important; }
+html.rb-professional body #social :is(.post, .compose, .code-box, .activity-item, .thread-row, .panel:not(.nav-panel)) { padding: 20px; }
+html.rb-professional body #publish,
+html.rb-professional body .feed-filter { padding: 18px !important; }
+html.rb-professional body .cards { gap: 16px; margin: 18px 0; }
+html.rb-professional body .post-head { gap: 12px; }
+html.rb-professional body .post-body { margin: 14px 0; line-height: 1.65; }
+html.rb-professional body .post-actions { gap: 8px; margin-top: 16px; }
+html.rb-professional body .comments { margin-top: 16px; padding-top: 14px; border-top-color: var(--line) !important; }
+html.rb-professional body .comment {
+  background: #0f1b2b !important;
+  border-left: 3px solid var(--accent-strong) !important;
+  border-radius: 10px !important;
+  padding: 10px 12px;
+}
+html.rb-professional body .empty { border: 1px dashed #31445c !important; background: #0f1b2b !important; }
+html.rb-professional body #social .panel:hover { box-shadow: 0 12px 32px rgba(0, 0, 0, .26), 0 0 0 1px rgba(56, 189, 248, .12) !important; }
+html.rb-professional body .preset {
+  background: #16253a !important;
+  color: var(--text) !important;
+  border-color: #31445c !important;
+}
+html.rb-professional body .preset[aria-pressed=true] { color: #bfe7ff !important; border-color: var(--accent-strong) !important; }
+html.rb-professional body :is(.thread-new, .activity-flag) { background: var(--accent-strong) !important; color: #07111f !important; }
+
+/* Buttons and controls */
+html.rb-professional body button { border-radius: 10px; }
+html.rb-professional body .primary {
+  background: linear-gradient(135deg, var(--accent-deep), #0891b2) !important;
+  color: #fff !important;
+  border: 1px solid #38bdf8 !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .22) !important;
+}
+html.rb-professional body .primary * { color: #fff !important; }
+html.rb-professional body .primary:hover { background: linear-gradient(135deg, #1d4ed8, #0e7490) !important; }
+html.rb-professional body .topbar .toplinks .primary,
+html.rb-professional body .topbar .toplinks .primary:hover { background: linear-gradient(135deg, var(--accent-deep), #0891b2) !important; color: #fff !important; border-color: #38bdf8 !important; }
+html.rb-professional body .topbar .toplinks .primary * { color: #fff !important; }
+html.rb-professional body :is(.ghost, .react) {
+  background: #16253a !important;
+  color: var(--text) !important;
+  border: 1px solid #31445c !important;
+  border-radius: 10px !important;
+}
+html.rb-professional body :is(.ghost, .react):hover { background: #1d3049 !important; border-color: #45617e !important; }
+html.rb-professional body .topbar .toplinks .ghost,
+html.rb-professional body .topbar .toplinks .ghost:hover { background: #16253a !important; color: var(--text) !important; border-color: #31445c !important; }
+html.rb-professional body .subtle { color: var(--accent) !important; }
+html.rb-professional body .react[aria-pressed=true] { color: #bfe7ff !important; background: rgba(56, 189, 248, .14) !important; border-color: rgba(125, 211, 252, .45) !important; }
+html.rb-professional body .status {
+  background: rgba(251, 191, 36, .1) !important;
+  color: #fde68a !important;
+  border-color: rgba(251, 191, 36, .35) !important;
+}
+html.rb-professional body :is(input:not([type=checkbox]):not([type=radio]), textarea, select) {
+  background: #0c1726 !important;
+  color: var(--text) !important;
+  border: 1px solid #31445c !important;
+  border-radius: 10px !important;
+}
+html.rb-professional body :is(input, textarea)::placeholder { color: #71839a !important; opacity: 1; }
+html.rb-professional body :is(input, textarea, select):focus {
+  border-color: var(--accent-strong) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .13) !important;
+}
+html.rb-professional body :is(input[type=checkbox], input[type=radio]) { accent-color: var(--accent-strong); }
+html.rb-professional body :focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 3px; }
+html.rb-professional body .media-editor input::file-selector-button {
+  background: #1d3049 !important;
+  color: var(--text) !important;
+  border: 1px solid #31445c !important;
+  border-radius: 8px !important;
+}
+
+/* Welcome, profiles and directories */
+html.rb-professional body .welcome {
+  border-color: var(--line) !important;
+  box-shadow: var(--shadow) !important;
+}
+html.rb-professional body .welcome-art {
+  background: linear-gradient(180deg, rgba(9, 17, 31, .08), rgba(9, 17, 31, .9)), url('/pns-art/night-signal-54.png') center/cover !important;
+}
+html.rb-professional.rb-winter body .welcome-art {
+  background: linear-gradient(180deg, rgba(9, 17, 31, .08), rgba(9, 17, 31, .9)), url('/pns-art/winter-frontier-2027.png') center/cover !important;
+}
+html.rb-professional body .welcome-art :is(h1, h2, h3, p, span) { color: #fff !important; text-shadow: 0 2px 14px rgba(0, 0, 0, .35) !important; }
+html.rb-professional body .welcome-art h1 span { color: #bae6fd !important; }
+html.rb-professional body .welcome-intro,
+html.rb-professional body .signin > p:not(.eyebrow),
+html.rb-professional body .signin > div > p { color: var(--dim) !important; }
+html.rb-professional body .signin { padding: clamp(20px, 3vw, 32px) !important; }
+html.rb-professional body .social-feature-list li {
+  background: rgba(17, 37, 58, .82) !important;
+  border-color: #31445c !important;
+  color: #d7e5f2 !important;
+}
+html.rb-professional body .profile-hero {
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(0deg, rgba(9, 17, 31, .94), rgba(9, 17, 31, .18)), var(--cover, none) center 52% / cover !important;
+  box-shadow: var(--shadow) !important;
+}
+html.rb-professional body .profile-hero :is(h1, h2, h3, p, span, div) { color: var(--text) !important; text-shadow: none !important; }
+html.rb-professional body .profile-hero .inner { padding: clamp(18px, 3vw, 28px) !important; }
+html.rb-professional body .avatar { border-color: #45617e !important; background: #1b2b40 !important; color: #bfe7ff !important; border-radius: 14px; }
+html.rb-professional body .avatar.large { border-color: #7dd3fc !important; box-shadow: 0 8px 20px rgba(0, 0, 0, .25) !important; }
+html.rb-professional body .people-grid { gap: 16px; }
+html.rb-professional body .people-card .profile-hero { min-height: 150px; }
+html.rb-professional body .player-card .profile-hero { min-height: 230px; }
+
+/* Secondary information panels */
+html.rb-professional body :is(#guest-invite, .rb-english-start, .rb-social-notifications, .thread-access-status, .discussion-target, .profile-start, .friends-first, .photo-draft, .profile-scope-state, .dm-first-message, .people-code-help) {
+  background: #0f1b2b !important;
+  color: var(--text) !important;
+  border-color: #31445c !important;
+  box-shadow: none !important;
+}
+html.rb-professional body :is(#guest-invite, .rb-english-start, .rb-social-notifications, .thread-access-status, .discussion-target, .profile-start, .friends-first, .photo-draft, .profile-scope-state, .dm-first-message, .people-code-help) :is(h1, h2, h3, h4, p, label, summary, li, strong) { color: var(--text) !important; }
+html.rb-professional body #guest-invite :is(input, textarea, select) { background: #0c1726 !important; color: var(--text) !important; border-color: #31445c !important; }
+
+/* Message lists and chats */
+html.rb-professional body #screen-messages :is(.thread-search, .dm-privacy),
+html.rb-professional body #screen-messages .thread-row,
+html.rb-professional body #threads > button,
+html.rb-professional body #threads [data-thread-key],
+html.rb-professional body #threads [data-rb-inbox-key] {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+}
+html.rb-professional body #screen-messages .thread-row { min-height: 72px; padding: 14px !important; border-radius: 14px !important; }
+html.rb-professional body #screen-messages .thread-row:hover,
+html.rb-professional body #threads > button:hover,
+html.rb-professional body #threads [data-thread-key]:hover,
+html.rb-professional body #threads [data-rb-inbox-key]:hover { background: #182a40 !important; border-color: #45617e !important; }
+html.rb-professional body #screen-messages .thread-row.is-new { background: rgba(56, 189, 248, .1) !important; border-color: #45617e !important; box-shadow: inset 3px 0 var(--accent-strong) !important; }
+html.rb-professional body #screen-messages .thread-row[aria-current=true] { border-color: var(--accent-strong) !important; outline-color: var(--accent-strong) !important; }
+html.rb-professional body #dm { padding: 20px !important; border-radius: 18px !important; }
+html.rb-professional body #dm > .screen-title { border-bottom-color: var(--line) !important; }
+html.rb-professional body #dm-list {
+  padding: 14px !important;
+  background: #0b1726 !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 14px !important;
+  scrollbar-color: #45617e #0b1726;
+}
+html.rb-professional body #dm #dm-list .dm-card,
+html.rb-professional body #rb-group-dialog #rb-g-history .rb-g-message {
+  background: #16263a !important;
+  color: var(--text) !important;
+  border: 1px solid #2b405a !important;
+  border-radius: 16px 16px 16px 5px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .16) !important;
+}
+html.rb-professional body #dm #dm-list .dm-card.mine,
+html.rb-professional body #rb-group-dialog #rb-g-history .rb-g-message.mine {
+  background: linear-gradient(135deg, #1d4ed8, #0e7490) !important;
+  color: #fff !important;
+  border-color: #38bdf8 !important;
+  border-radius: 16px 16px 5px 16px !important;
+}
+html.rb-professional body #dm #dm-list .dm-card .dm-body,
+html.rb-professional body #rb-group-dialog #rb-g-history .rb-g-message p { color: inherit !important; }
+html.rb-professional body #dm #dm-list .dm-card strong { color: #bfe7ff !important; }
+html.rb-professional body #dm #dm-list .dm-card.mine strong { color: #fff !important; }
+html.rb-professional body #dm #dm-list .dm-card time,
+html.rb-professional body #rb-group-dialog #rb-g-history .rb-g-message time { color: #a8bdd2 !important; }
+html.rb-professional body #dm-body,
+html.rb-professional body #rb-g-body,
+html.rb-professional body #rb-sc-reply-body { background: #0c1726 !important; color: var(--text) !important; border-color: #31445c !important; }
+html.rb-professional body #dm-send,
+html.rb-professional body #rb-g-send { background: linear-gradient(135deg, var(--accent-deep), #0891b2) !important; color: #fff !important; border-color: #38bdf8 !important; }
+html.rb-professional body #rb-group-dialog header button,
+html.rb-professional body #dm .rb-chat-header button { background: #172a40 !important; color: #bfe7ff !important; border-color: transparent !important; }
+html.rb-professional body .dm-day time { background: #172a40 !important; color: var(--dim) !important; border-color: var(--line) !important; }
+html.rb-professional body .rb-read-receipt.rb-receipt-read { color: var(--green) !important; }
+html.rb-professional body #dm .dm-contact-actions button,
+html.rb-professional body #dm .dm-contact-actions button:hover { background: #16253a !important; color: var(--text) !important; border-color: #31445c !important; }
+html.rb-professional body #dm-latest[data-new=true] { background: rgba(56, 189, 248, .14) !important; color: #bfe7ff !important; border-color: #45617e !important; }
+
+/* Composer, attachments and fun panels */
+html.rb-professional body form.rb-composer.rb-composer {
+  background: rgba(15, 27, 43, .98) !important;
+  border-top: 1px solid var(--line) !important;
+  padding: 12px !important;
+}
+html.rb-professional body form.rb-composer > textarea { background: #0c1726 !important; color: var(--text) !important; border: 1px solid #31445c !important; border-radius: 14px !important; }
+html.rb-professional body form.rb-composer > .rb-tray { background: #111f32 !important; border: 1px solid var(--line) !important; border-radius: 14px !important; }
+html.rb-professional body form.rb-composer > .rb-plus,
+html.rb-professional body form.rb-composer > .rb-fun-toggle { background: #172a40 !important; color: #a8d8f5 !important; border: 1px solid #31445c !important; }
+html.rb-professional body #dm #dm-form .rb-tray > button,
+html.rb-professional body #rb-group-dialog #rb-g-compose .rb-tray > button { background: #172a40 !important; color: var(--text) !important; border: 1px solid #31445c !important; }
+html.rb-professional body .rb-fun {
+  background: #111f32 !important;
+  color: var(--text) !important;
+  border: 1px solid #31445c !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .2) !important;
+}
+html.rb-professional body .rb-fun button { background: #172a40 !important; color: var(--text) !important; border-color: #31445c !important; }
+html.rb-professional body .rb-fun .rb-fun-sticker { background: var(--g) !important; color: #fff !important; border-color: #ffffff59 !important; }
+html.rb-professional body .rb-fun .rb-fun-sticker * { color: #fff !important; }
+html.rb-professional body .rb-fun-tabs button[aria-pressed=true] { background: rgba(56, 189, 248, .16) !important; color: #bfe7ff !important; border-color: #45617e !important; }
+html.rb-professional body .rb-fun p { color: var(--dim) !important; }
+html.rb-professional body .rb-quick button { background: #172a40 !important; color: var(--text) !important; border-color: #31445c !important; }
+html.rb-professional body .rb-quick .rb-fun-toggle { background: linear-gradient(135deg, #2563eb, #0891b2) !important; color: #fff !important; }
+html.rb-professional body .rb-inline-photo { background: var(--panel) !important; color: var(--text) !important; border: 1px solid var(--line) !important; }
+html.rb-professional body .rb-inline-photo span { color: var(--text) !important; }
+html.rb-professional body :is(.rb-g-message, .dm-card) :has(>:is(.rb-g-reaction-menu, .rb-dm-reaction-menu)):not([hidden]) { background: #111f32 !important; border-color: #31445c !important; }
+html.rb-professional body :is(.rb-g-message, .dm-card) :is(.rb-g-reaction-menu, .rb-dm-reaction-menu) button { background: #172a40 !important; color: var(--text) !important; }
+html.rb-professional body :is(#dm .dm-body, #rb-sc-chat .rb-sc-bubble > p, .rb-g-message p).rb-sticker { color: transparent !important; font-size: 0 !important; }
+html.rb-professional body .rb-g-list-emblem { box-shadow: 0 0 0 2px #45617e !important; }
+
+/* Dialogs and seasonal effects stay quiet and readable. */
+html.rb-professional body :is(#dm-block-dialog, #avatar-viewer, #album-erase-dialog, #rb-paper-dialog) { background: var(--panel) !important; color: var(--text) !important; border-color: var(--line) !important; }
+html.rb-professional body :is(#dm-block-dialog, #avatar-viewer, #album-erase-dialog, #rb-paper-dialog) :is(h1, h2, h3, p, label, span, div) { color: var(--text) !important; }
+html.rb-professional body .rb-paper-options button { background: #172a40 !important; color: var(--text) !important; border-color: #31445c !important; }
+html.rb-professional body .rb-paper-options button[aria-pressed=true] { background: rgba(56, 189, 248, .16) !important; color: #bfe7ff !important; border-color: var(--accent-strong) !important; }
+html.rb-professional body #rb-ny-snow { opacity: .18 !important; }
+html.rb-professional.rb-ny body #social .panel,
+html.rb-professional.rb-ny body #social .card,
+html.rb-professional.rb-ny body #welcome { border-color: var(--line) !important; box-shadow: var(--shadow) !important; }
+html.rb-professional.rb-ny body #social .screen-title h2,
+html.rb-professional.rb-ny body #welcome h1,
+html.rb-professional.rb-ny body #signin-title {
+  background: none !important;
+  color: var(--text) !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  filter: none !important;
+  animation: none !important;
+}
+html.rb-professional.rb-ny body .topbar .brand { text-shadow: none !important; }
+html.rb-professional.rb-ny body button.primary { box-shadow: 0 6px 16px rgba(37, 99, 235, .22) !important; }
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  html.rb-professional body .workspace { grid-template-columns: 220px minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 760px) {
+  html.rb-professional body .wrap,
+  html.rb-professional body .topline { width: calc(100% - 24px); }
+  html.rb-professional body .workspace { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 16px 100px; }
+  html.rb-professional body .nav-panel { position: static !important; }
+  html.rb-professional body #social { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+  html.rb-professional body #social #social-nav {
+    background: rgba(9, 17, 31, .97) !important;
+    border-color: #2a3b52 !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, .28) !important;
+  }
+  html.rb-professional body #social #social-nav nav .nav-button,
+  html.rb-professional body.rb-japan-scene #social #social-nav nav .nav-button {
+    background: transparent !important;
+    color: var(--dim) !important;
+    border-color: transparent !important;
+  }
+  html.rb-professional body #social #social-nav nav .nav-button[aria-current=page],
+  html.rb-professional body.rb-japan-scene #social #social-nav nav .nav-button[aria-current=page] {
+    background: rgba(56, 189, 248, .14) !important;
+    color: #bfe7ff !important;
+    box-shadow: inset 0 -3px var(--accent-strong) !important;
+  }
+  html.rb-professional body #social #social-nav .nav-button .nav-label { font-size: 10px !important; }
+  html.rb-professional body #social :is(.post, .compose, .code-box, .activity-item, .thread-row, .panel:not(.nav-panel)) { padding: 16px; }
+  html.rb-professional body #publish,
+  html.rb-professional body .feed-filter { padding: 14px !important; }
+  html.rb-professional body .welcome-art { min-height: 280px; border-radius: 16px 16px 0 0; }
+  html.rb-professional body .signin { padding: 20px !important; }
+  html.rb-professional body #dm { padding: 14px !important; }
+  html.rb-professional body #dm-list { max-height: 46dvh !important; }
+}
+@media (max-width: 520px) {
+  html.rb-professional body .topline { min-height: 64px; gap: 10px; }
+  html.rb-professional body .toplinks { gap: 5px; }
+  html.rb-professional body .toplinks :is(a, button) { padding: 8px 9px; }
+  html.rb-professional body .people-grid { grid-template-columns: minmax(0, 1fr); }
+  html.rb-professional body .profile-hero .inner { padding: 16px !important; }
+  html.rb-professional body .post-actions { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.rb-professional body * { scroll-behavior: auto !important; }
+  html.rb-professional body .primary,
+  html.rb-professional body .nav-button,
+  html.rb-professional body .panel { transition: none !important; }
+}
