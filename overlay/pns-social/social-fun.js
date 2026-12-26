@@ -29,11 +29,12 @@
    const dialog=$('rb-photo-dialog'),input=$('rb-photo-input');if(!dialog?.open||!input)return;
    const box=new DataTransfer();box.items.add(new File([blob],'otkrytka.png',{type:'image/png'}));input.files=box.files;input.dispatchEvent(new Event('change',{bubbles:true}));},'image/png');};
  const button=(label,fn,cls)=>{const x=d.createElement('button');x.type='button';x.textContent=label;if(cls)x.className=cls;x.addEventListener('click',fn);return x;};
- for(const[formId,bodyId,photoId]of[['dm-form','dm-body','dm-photo'],['rb-g-compose','rb-g-body','rb-g-photo'],['rb-sc-reply','rb-sc-reply-body',null]]){
-  const form=$(formId),body=$(bodyId),bar=form?.querySelector('.rb-quick');if(!bar||!body)continue;
+ for(const[formId,bodyId,photoId,before]of[['dm-form','dm-body','dm-photo','dm-emoji'],['rb-g-compose','rb-g-body','rb-g-photo','rb-g-emoji'],['rb-sc-reply','rb-sc-reply-body',null,'rb-sc-reply-emoji']]){
+  const form=$(formId),body=$(bodyId),anchor=$(before);if(!form||!body||!anchor)continue;
   const panel=d.createElement('div');panel.className='rb-fun';panel.hidden=true;
   const tabs=d.createElement('div');tabs.className='rb-fun-tabs';const content=d.createElement('div');content.className='rb-fun-content';panel.append(tabs,content);
-  const toggle=button('✨ Стикеры',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)show(0);},'rb-fun-toggle');
+  const toggle=button('',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)show(0);},'ghost rb-fun-toggle');
+  for(const[tag,value]of[['b','✨'],['span','Стикеры']]){const x=d.createElement(tag);x.textContent=value;toggle.append(x);}
   toggle.setAttribute('aria-label','Стикеры, открытки и игры');toggle.setAttribute('aria-expanded','false');
   const close=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');};
   /* в пустом поле — отправляем сразу, к начатому тексту — только добавляем */
@@ -47,9 +48,11 @@
   const photo=photoId&&$(photoId);
   if(photo)sections.splice(1,0,['Открытки',()=>{const note=d.createElement('p');note.textContent='Отправляются как фото (до 10 фото в сутки).';
     return[...CARDS.map(card=>{const x=button('',()=>{close();sendCard(photo,card)},'rb-fun-card');x.setAttribute('aria-label','Открытка: '+card[0]);x.append(draw(d.createElement('canvas'),card,240));return x;}),note];}]);
-  const show=i=>{[...tabs.children].forEach((t,k)=>t.setAttribute('aria-pressed',String(k===i)));content.replaceChildren(...sections[i][1]());};
+  const show=i=>{[...tabs.querySelectorAll('button:not(.rb-fun-size)')].forEach((t,k)=>t.setAttribute('aria-pressed',String(k===i)));content.replaceChildren(...sections[i][1]());};
   sections.forEach(([name],i)=>tabs.append(button(name,()=>show(i))));
-  bar.prepend(toggle);bar.after(panel);
+  anchor.before(toggle);form.prepend(panel);
+  const resize=button('Аа',()=>{const sizes=['m','l','xl'],next=sizes[(sizes.indexOf(d.documentElement.dataset.rbChatSize||'m')+1)%3];d.documentElement.dataset.rbChatSize=next;try{localStorage.setItem('rubezh-chat-size-v1',next)}catch{}},'rb-fun-size');
+  resize.setAttribute('aria-label','Размер текста сообщений');tabs.append(resize);
   form.addEventListener('submit',close);
  }
  /* сообщение из одних эмодзи показываем крупно */
@@ -59,4 +62,25 @@
    p.classList.toggle('rb-sticker',!!s);if(s){p.dataset.icon=s[0];p.dataset.caption=s[1];p.dataset.tone=s[2];}
    p.classList.toggle('rb-bigemoji',!s&&!!seg&&ONLY.test(t)&&[...seg.segment(t)].filter(s=>s.segment.trim()).length<=3);}};
  for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host){new MutationObserver(()=>mark(host)).observe(host,{childList:true,subtree:true,characterData:true});mark(host);}}
+})();
+/* фото в переписке показываются сразу; по нажатию открывается штатный просмотр */
+(()=>{'use strict';
+ const cache=new Map(),waiting=new WeakMap();
+ const show=(card,button,data)=>{if(!card.isConnected||card.querySelector('.rb-inline-photo'))return;
+  const frame=document.createElement('button'),img=document.createElement('img');frame.type='button';frame.className='rb-inline-photo';frame.setAttribute('aria-label','Открыть фото');
+  img.src=data.image;img.alt=data.caption||'Фото';frame.append(img);if(data.caption){const c=document.createElement('span');c.textContent=data.caption;frame.append(c);}
+  frame.addEventListener('click',()=>button.click());
+  const history=card.parentElement,bottom=history&&history.scrollHeight-history.scrollTop-history.clientHeight<120;
+  img.addEventListener('load',()=>{if(bottom)history.scrollTop=history.scrollHeight;},{once:true});
+  button.before(frame);card.classList.add('rb-has-photo');};
+ const load=async card=>{const job=waiting.get(card);if(!job)return;waiting.delete(card);
+  try{const snap=await job.read(job.ref);const p=snap.exists()&&snap.data();
+   if(!p||!job.good(p.image)){cache.delete(job.ref.path);card.querySelector('.rb-inline-photo')?.remove();card.classList.remove('rb-has-photo');return;}
+   const data={image:p.image,caption:typeof p.caption==='string'?p.caption.slice(0,240):'',at:Date.now()};
+   cache.set(job.ref.path,data);if(cache.size>40)cache.delete(cache.keys().next().value);show(card,job.button,data);
+  }catch{/* остаётся штатная кнопка «Открыть фото» */}};
+ const near=new IntersectionObserver(list=>{for(const e of list)if(e.isIntersecting){near.unobserve(e.target);load(e.target);}},{rootMargin:'300px'});
+ window.rbInlinePhoto=(card,button,ref,read,good)=>queueMicrotask(()=>{const hit=cache.get(ref.path);
+  if(hit){show(card,button,hit);if(Date.now()-hit.at<60000)return;}
+  waiting.set(card,{button,ref,read,good});near.observe(card);});
 })();

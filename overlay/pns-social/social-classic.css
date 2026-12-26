@@ -151,3 +151,34 @@ html.rb-ny #social .screen-title h2{background:linear-gradient(90deg,#fff3d6,#ff
 @media(prefers-reduced-motion:reduce){.rb-sticker::before,.rb-fun,.rb-fun-content>*,#social [id^=screen-],#welcome,html.rb-ny #social .screen-title h2,#social-nav svg,.rb-dm-reaction-menu button,.rb-g-reaction-menu button{animation:none!important}}
 #dm #dm-form .rb-fun-content{max-height:min(190px,27vh)}
 #dm #dm-form .rb-quick{min-height:36px}
+/* ===== чат: чисто и компактно ===== */
+.rb-fun-toggle{display:grid!important;place-items:center;align-content:center;gap:1px;min-width:52px;min-height:44px;padding:3px 2px!important;margin:0;background:transparent!important;border-color:transparent!important;color:var(--chat-link,#cfe0ff)!important}
+.rb-fun-toggle b{font-size:1.2rem;line-height:1.1;font-weight:400}.rb-fun-toggle span{font-size:.66rem;font-weight:700}
+.rb-fun-toggle[aria-expanded=true]{background:#ffd98026!important}
+.rb-fun .rb-fun-tabs .rb-fun-size{flex:0 0 44px}
+#dm>#dm-form#dm-form{grid-template-areas:"fun" "label" "text" "actions" "status" "check" "emoji"}
+#rb-group-dialog #rb-g-compose#rb-g-compose{grid-template-columns:repeat(6,minmax(44px,1fr))}
+#rb-group-dialog #rb-g-compose .rb-fun{grid-column:1/-1;grid-row:auto}
+/* пузыри */
+#dm #dm-list .dm-card.dm-card,#rb-group-dialog #rb-g-history .rb-g-message.rb-g-message{padding:7px 11px 4px!important;border:0!important;border-radius:18px 18px 18px 6px!important;background:#1d2c41f2!important;box-shadow:0 2px 8px #0005!important;min-width:96px}
+#dm #dm-list .dm-card.mine.mine,#rb-group-dialog #rb-g-history .rb-g-message.mine.mine{border-radius:18px 18px 6px 18px!important;background:linear-gradient(135deg,#3f6fd1,#5b55c4)!important;margin-inline-end:0!important}
+#dm #dm-list .dm-card.mine .rb-dm-message-header,#rb-group-dialog #rb-g-history .rb-g-message.mine .rb-g-message-header,#dm #dm-list .dm-card.mine .rb-dm-message-avatar,#rb-group-dialog #rb-g-history .rb-g-message.mine .rb-g-chat-avatar{display:none!important}
+#dm #dm-list .dm-card .rb-dm-message-footer.rb-dm-message-footer,#rb-group-dialog #rb-g-history .rb-g-message .rb-g-message-footer{min-height:20px!important;height:20px;margin:1px -4px 0 0!important;gap:2px!important;flex-wrap:nowrap}
+#dm #dm-list .dm-card .rb-dm-menu-trigger.rb-dm-menu-trigger,#rb-group-dialog #rb-g-history .rb-g-message .rb-g-action-trigger.rb-g-action-trigger{position:relative;width:26px!important;height:20px!important;min-width:26px!important;min-height:20px!important;padding:0!important;border:0!important;background:transparent!important;color:#dbe6ff!important;opacity:.75}
+.rb-dm-menu-trigger::after,.rb-g-action-trigger::after{content:'';position:absolute;inset:-10px -8px}
+/* шапка чата */
+#rb-group-dialog header button,#dm .rb-chat-header button{background:#ffffff12!important;border-color:transparent!important;border-radius:50%!important;color:#fff!important}
+/* фото прямо в переписке */
+.rb-inline-photo{display:block;width:min(64vw,300px);padding:0;margin:2px 0;border:0;border-radius:14px;overflow:hidden;background:#0d1828;cursor:pointer;color:#fff;text-align:left;animation:rb-fade .35s ease-out}
+.rb-inline-photo img{display:block;width:100%;height:auto;max-height:52vh;object-fit:cover}
+.rb-inline-photo span{display:block;padding:6px 10px;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+:is(#dm #dm-list .dm-card,#rb-group-dialog #rb-g-history .rb-g-message).rb-has-photo>:is(p,.dm-body,.rb-photo-open){display:none!important}
+#dm #dm-list .dm-card.rb-has-photo.rb-has-photo,#rb-group-dialog #rb-g-history .rb-g-message.rb-has-photo.rb-has-photo{padding:4px 4px 3px!important}
+#dm #dm-form .rb-fun-toggle{flex:0 0 58px;width:58px}
+#rb-group-dialog #rb-g-compose#rb-g-compose>.rb-fun{grid-column:1/-1!important;grid-row:1!important}
+#rb-group-dialog #rb-g-compose#rb-g-compose>#rb-g-body{grid-column:1/-1!important;grid-row:2!important}
+#rb-group-dialog #rb-g-compose#rb-g-compose>:is(#rb-g-photo,#rb-g-voice,#rb-g-video,.rb-fun-toggle,#rb-g-emoji,#rb-g-send){grid-row:3!important;justify-self:center;align-self:center}
+#rb-group-dialog #rb-g-compose>#rb-g-photo{grid-column:1!important}#rb-group-dialog #rb-g-compose>#rb-g-voice{grid-column:2!important}#rb-group-dialog #rb-g-compose>#rb-g-video{grid-column:3!important}
+#rb-group-dialog #rb-g-compose>.rb-fun-toggle{grid-column:4!important}#rb-group-dialog #rb-g-compose>#rb-g-emoji{grid-column:5!important}#rb-group-dialog #rb-g-compose>#rb-g-send{grid-column:6!important}
+/* наклейка без подложки-пузыря */
+#dm #dm-list .dm-card.dm-card:has(.rb-sticker),#rb-group-dialog #rb-g-history .rb-g-message.rb-g-message:has(.rb-sticker){background:transparent!important;box-shadow:none!important}

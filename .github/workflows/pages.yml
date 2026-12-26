@@ -62,6 +62,16 @@ jobs:
           v = '${{ github.sha }}'
           text = text.replace('</head>', f'<link rel="stylesheet" href="./social-classic.css?v={v}"></head>', 1)
           head, _, tail = text.rpartition('</body>')
+          # фото в переписке видны сразу: добавляем один вызов в штатную отрисовку фото
+          js = Path('dist/pns-social/social-sound176-v1.js')
+          code = js.read_text(encoding='utf-8')
+          old = "card.append(but);rbChatMediaIndex.register(card,scope,key,'photo',but)}"
+          if code.count(old) == 1:
+              new = old[:-1] + ";window.rbInlinePhoto?.(card,but,source(scope,key),Me,good)}"
+              js.write_text(code.replace(old, new), encoding='utf-8')
+              text = text.replace('./social-sound176-v1.js?', f'./social-sound176-v1.js?rb={v}&')
+          else:
+              print('::warning::inline photo hook not applied: photo renderer changed')
           page.write_text(f'{head}<script defer src="./social-classic.js?v={v}"></script><script defer src="./social-newyear.js?v={v}"></script><script defer src="./social-chat.js?v={v}"></script><script defer src="./social-fun.js?v={v}"></script></body>{tail}', encoding='utf-8')
           PY
       - uses: actions/upload-pages-artifact@v4

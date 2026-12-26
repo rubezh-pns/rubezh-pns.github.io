@@ -1,24 +1,12 @@
 /* Удобства переписки: личные чаты и беседы. Отправку и хранение не меняет — только нажимает штатные кнопки. */
 (()=>{'use strict';
  const d=document,root=d.documentElement,$=id=>d.getElementById(id),KEY='rubezh-chat-size-v1';
- const EMOJI=['👍','❤️','😂','🔥','🎄','🙏'],SIZES=['m','l','xl'],NAMES={m:'обычный',l:'крупный',xl:'очень крупный'};
- let size='m';try{const s=localStorage.getItem(KEY);if(SIZES.includes(s))size=s;}catch{}
- root.dataset.rbChatSize=size;
+ const SIZES=['m','l','xl'];
+ try{const s=localStorage.getItem(KEY);if(SIZES.includes(s))root.dataset.rbChatSize=s;}catch{}
  const grow=t=>{t.style.height='auto';if(t.scrollHeight)t.style.height=Math.min(t.scrollHeight+2,140)+'px';};
- const insert=(t,text)=>{if(t.disabled||t.readOnly)return;const a=t.selectionStart??t.value.length,b=t.selectionEnd??a;
-   if(t.maxLength>0&&t.value.length-(b-a)+text.length>t.maxLength)return;
-   t.setRangeText(text,a,b,'end');t.dispatchEvent(new Event('input',{bubbles:true}));};
  const desktop=matchMedia('(hover:hover) and (pointer:fine)');
  for(const[formId,bodyId]of[['dm-form','dm-body'],['rb-g-compose','rb-g-body'],['rb-sc-reply','rb-sc-reply-body']]){
    const form=$(formId),body=$(bodyId);if(!form||!body)continue;
-   const bar=d.createElement('div');bar.className='rb-quick';bar.setAttribute('role','group');bar.setAttribute('aria-label','Быстрые эмодзи и размер текста');
-   const add=(label,name,fn)=>{const x=d.createElement('button');x.type='button';x.textContent=label;x.setAttribute('aria-label',name);
-     x.addEventListener('pointerdown',e=>e.preventDefault()); /* клавиатура не закрывается */
-     x.addEventListener('click',fn);bar.append(x);return x;};
-   for(const e of EMOJI)add(e,'Вставить '+e,()=>insert(body,e));
-   add('Аа','Размер текста сообщений',ev=>{size=SIZES[(SIZES.indexOf(size)+1)%SIZES.length];root.dataset.rbChatSize=size;
-     ev.currentTarget.title=NAMES[size];try{localStorage.setItem(KEY,size)}catch{}}).classList.add('rb-quick-size');
-   form.prepend(bar);
    body.addEventListener('input',()=>grow(body));body.addEventListener('focus',()=>grow(body));
    form.addEventListener('submit',()=>setTimeout(()=>grow(body),600));
    body.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!desktop.matches)return;
