@@ -8,9 +8,9 @@
   const form=$(formId),body=$(bodyId),send=form?.querySelector(sendSel),sticker=form?.querySelector('.rb-fun-toggle');
   if(!form||!body||!send)continue;
   const tray=d.createElement('div'),plus=d.createElement('button');
-  tray.className='rb-tray';tray.id=formId+'-tray';plus.type='button';plus.className='rb-plus';plus.textContent='+';
+  tray.className='rb-tray';tray.id=formId+'-tray';tray.setAttribute('role','group');tray.setAttribute('aria-label','Вложения');plus.type='button';plus.className='rb-plus';plus.textContent='+';
   plus.setAttribute('aria-label','Вложения: фото, голос, видео, эмодзи');plus.setAttribute('aria-controls',tray.id);
-  const set=open=>{form.classList.toggle('rb-tray-open',open);plus.setAttribute('aria-expanded',String(open));};
+  const set=open=>{form.classList.toggle('rb-tray-open',open);plus.setAttribute('aria-expanded',String(open));tray.setAttribute('aria-hidden',String(!open));if(!open&&tray.contains(d.activeElement))plus.focus();};
   for(const id of attach){const b=$(id);if(b)tray.append(b);}
   form.append(tray,plus,body);if(sticker){sticker.setAttribute('aria-label','Стикеры, открытки и игры');form.append(sticker);}form.append(send);
   form.classList.add('rb-composer');set(false);
@@ -18,6 +18,8 @@
   tray.addEventListener('click',e=>{if(e.target.closest('button'))set(false);});
   sticker?.addEventListener('click',()=>set(false));
   form.addEventListener('submit',()=>set(false));
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'&&form.classList.contains('rb-tray-open')){e.preventDefault();set(false);plus.focus();}});
+  d.addEventListener('pointerdown',e=>{if(!form.contains(e.target))set(false);});
  }
  /* подряд от одного человека: имя один раз, аватар у последнего */
  const MSG='.dm-card,.rb-g-message,.rb-sc-bubble';

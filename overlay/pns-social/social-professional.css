@@ -267,6 +267,12 @@ html.rb-professional body :is(#guest-invite, .rb-english-start, .rb-social-notif
 }
 html.rb-professional body :is(#guest-invite, .rb-english-start, .rb-social-notifications, .thread-access-status, .discussion-target, .profile-start, .friends-first, .photo-draft, .profile-scope-state, .dm-first-message, .people-code-help) :is(h1, h2, h3, h4, p, label, summary, li, strong) { color: var(--text) !important; }
 html.rb-professional body #guest-invite :is(input, textarea, select) { background: #0c1726 !important; color: var(--text) !important; border-color: #31445c !important; }
+html.rb-professional body :is(.player-load-state, .feed-transfer, .saved-empty, .owner-public-link, .profile-first-save, .profile-guest-preview, .friend-accepted-now, .dm-find-panel, .post-preview) {
+  background: #0f1b2b !important;
+  border-color: #31445c !important;
+  border-radius: 12px !important;
+}
+html.rb-professional body .player-load-state { padding: 20px !important; }
 
 /* Message lists and chats */
 html.rb-professional body #screen-messages :is(.thread-search, .dm-privacy),
