@@ -1,11 +1,12 @@
 /* Новогоднее оформление: снег, гирлянда, свечение. Сезон: 1 декабря — 14 января. */
 (()=>{'use strict';
  const now=new Date(),month=now.getMonth();
- document.documentElement.dataset.rbSeasonYear=String(now.getFullYear());
+ /* В декабре открытка приглашает на следующий Новый год. */
+ const seasonYear=month===11?now.getFullYear()+1:now.getFullYear();
+ document.documentElement.dataset.rbSeasonYear=String(seasonYear);
  if(month!==11&&!(month===0&&now.getDate()<=14))return;
  const d=document,root=d.documentElement,KEY='rubezh-newyear-v1';
- /* В классической светлой теме эффект выключен по умолчанию, но остаётся доступной кнопкой. */
- let on=!root.classList.contains('rb-classic-vk');
+ let on=true;
  try{const saved=localStorage.getItem(KEY);if(saved)on=saved!=='off';}catch{}
  const calm=matchMedia('(prefers-reduced-motion: reduce)');
  const canvas=d.createElement('canvas');canvas.id='rb-ny-snow';canvas.setAttribute('aria-hidden','true');
