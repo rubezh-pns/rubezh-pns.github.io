@@ -205,8 +205,12 @@
   let status=mediaStatuses.get(input);if(status?.isConnected)return status;
   status=d.createElement('p');status.className='rb-media-status';status.dataset.rbEnhancedStatus='true';status.setAttribute('role','status');status.hidden=true;owner.append(status);mediaStatuses.set(input,status);return status;
  };
+ const clearPreview=input=>{
+  revokePreview(input);const box=previewBoxes.get(input);if(box?.isConnected){box.replaceChildren();box.hidden=true;box.classList.remove('has-error');}
+  const status=mediaStatuses.get(input);if(status?.isConnected){if(!status.hidden)status.hidden=true;if(status.textContent)status.textContent='';clearRetry(status);}
+ };
  const renderPreview=input=>{
-  revokePreview(input);const box=previewBoxes.get(input);if(!box?.isConnected)return;box.replaceChildren();
+  clearPreview(input);const box=previewBoxes.get(input);if(!box?.isConnected||!visible(input))return;
   const files=[...input.files||[]],error=files.map(file=>fileError(input,file)).find(Boolean)||'';
   box.hidden=!files.length;box.classList.toggle('has-error',!!error);
   for(const file of files){
@@ -217,16 +221,16 @@
    else{const icon=d.createElement('span');icon.className='rb-media-file-icon';icon.setAttribute('aria-hidden','true');icon.textContent=type.startsWith('video/')?'🎬':type.startsWith('audio/')?'🎧':'📄';item.append(icon);}
    const meta=d.createElement('span');meta.className='rb-media-meta';meta.textContent=`${file.name} · ${Math.max(1,Math.round(file.size/1024))} КБ`;item.append(meta);box.append(item);
   }
-  const status=mediaStatuses.get(input);if(status){const hidden=!error;if(status.hidden!==hidden)status.hidden=hidden;if(status.textContent!==error)status.textContent=error;input.setAttribute('aria-invalid',String(!!error));if(error){announce(error,true);ensureRetry(status);}else clearRetry(status);}
+  const status=mediaStatuses.get(input);if(status){const hidden=!error;if(status.hidden!==hidden)status.hidden=hidden;if(status.textContent!==error)status.textContent=error;if(error){announce(error,true);ensureRetry(status);}else clearRetry(status);}
  };
  const enhanceFile=input=>{
   if(enhancedFiles.has(input))return;enhancedFiles.add(input);
   const owner=input.closest('form')||input.closest('dialog')||input.parentElement;if(!owner)return;
   if(nativePreview.test(input.id)||owner.querySelector('.photo-draft,.rb-wall-photo-compose'))return;
   const box=d.createElement('div');box.className='rb-media-preview';box.hidden=true;previewBoxes.set(input,box);owner.append(box);mediaStatus(input,owner);
-  input.addEventListener('change',()=>renderPreview(input));renderPreview(input);
+  input.addEventListener('change',()=>renderPreview(input));
  };
- const enhanceMedia=()=>{for(const input of $$('input[type="file"]'))enhanceFile(input);};
+ const enhanceMedia=()=>{for(const input of $$('input[type="file"]')){enhanceFile(input);const box=previewBoxes.get(input);if(box&&!box.hidden&&!visible(input))clearPreview(input);}};
 
  /* Images: useful alt text, async decoding and opt-in data-src lazy loading. */
  let lazyObserver=null;
@@ -251,16 +255,16 @@
  const lastStatus=new WeakMap(),retryButtons=new WeakMap(),formStates=new WeakMap(),boundForms=new WeakSet();
  const statusText=el=>(el.textContent||'').replace(/\s+/g,' ').trim();
  const clearRetry=status=>{const button=retryButtons.get(status);button?.remove();retryButtons.delete(status);};
+ /* Never guess which native button should resend a message or upload.
+    Existing native confirmation/retry controls own those actions. The only
+    extra retry we provide is an explicit re-selection of a local invalid file. */
  const ensureRetry=status=>{
-  if(retryButtons.has(status))return;const owner=status.closest('form')||status.closest('dialog');if(!owner)return;
-  if($$('button',owner).some(button=>visible(button)&&/повтор|retry/i.test(button.textContent)))return;
-  const button=d.createElement('button');button.type='button';button.className='rb-retry ghost';button.textContent=t('Повторить','Retry');
-  button.addEventListener('click',()=>{
-   const buttons=$$('button',owner).filter(item=>visible(item)&&!item.disabled&&!item.classList.contains('rb-retry'));
-   const target=buttons.find(item=>/повтор|retry/i.test(item.textContent))||buttons.find(item=>/отправ|send|загруз|publish/i.test(item.textContent))||buttons.find(item=>(item.type==='submit'||item.classList.contains('primary'))&&!/отмен|close|закрыл/i.test(item.textContent));
-   if(target){clearRetry(status);target.click();announce(t('Повторяем через штатную форму.','Retrying through the native form.'));}
-   else{const input=owner.querySelector('input[type="file"]');if(input){input.click();announce(t('Выбери файл заново.','Choose the file again.'));}else announce(t('Штатная кнопка сейчас недоступна.','The native action is unavailable.'),true);}
-  });
+  if(retryButtons.has(status)||!status.classList.contains('rb-media-status'))return;
+  const owner=status.closest('form')||status.closest('dialog')||status.parentElement;
+  const inputs=owner?$$('input[type="file"]',owner).filter(input=>mediaStatuses.get(input)===status):[];
+  if(inputs.length!==1)return;
+  const input=inputs[0],button=d.createElement('button');button.type='button';button.className='rb-retry ghost';button.textContent=t('Выбрать файл заново','Choose file again');
+  button.addEventListener('click',()=>{if(!status.isConnected||!input.isConnected||input.disabled||!visible(status)||mediaStatuses.get(input)!==status||!statusText(status))return;input.click();});
   status.insertAdjacentElement('afterend',button);retryButtons.set(status,button);
  };
  const progressFor=form=>{
@@ -268,11 +272,13 @@
   if(!bar){bar=d.createElement('div');bar.className='rb-form-progress';bar.hidden=true;const track=d.createElement('div');track.className='rb-progress-track';track.setAttribute('role','progressbar');track.setAttribute('aria-label',t('Отправка','Sending'));track.setAttribute('aria-valuetext',t('Отправка выполняется','Sending in progress'));const fill=d.createElement('span');fill.className='rb-progress-fill';track.append(fill);bar.append(track);form.append(bar);}
   return bar;
  };
+ /* Keep the native form's aria-busy untouched; this is only an auxiliary
+    progress indicator. Native validation and confidentiality remain authoritative. */
  const setFormBusy=(form,busy)=>{
   if(!form?.isConnected)return;const state=formStates.get(form)||{};
   if((busy&&state.busy)||(!busy&&!state.busy&&!form.dataset.rbEnhanceBusy))return;
-  if(busy){state.nativeAriaBusy=form.getAttribute('aria-busy');state.busy=true;form.dataset.rbEnhanceBusy='true';form.setAttribute('aria-busy','true');progressFor(form).hidden=false;clearTimeout(state.timer);state.timer=setTimeout(()=>setFormBusy(form,false),60000);}
-  else{const current=form.getAttribute('aria-busy');if(state.busy&&current !== 'true')state.nativeAriaBusy=current;state.busy=false;delete form.dataset.rbEnhanceBusy;const bar=form.querySelector('.rb-form-progress');if(bar)bar.hidden=true;clearTimeout(state.timer);if(state.nativeAriaBusy===null||state.nativeAriaBusy===undefined)form.removeAttribute('aria-busy');else form.setAttribute('aria-busy',state.nativeAriaBusy);}
+  if(busy){state.busy=true;form.dataset.rbEnhanceBusy='true';progressFor(form).hidden=false;clearTimeout(state.timer);state.timer=setTimeout(()=>setFormBusy(form,false),60000);}
+  else{state.busy=false;delete form.dataset.rbEnhanceBusy;const bar=form.querySelector('.rb-form-progress');if(bar)bar.hidden=true;clearTimeout(state.timer);}
   formStates.set(form,state);
  };
  const syncForm=form=>{
@@ -280,7 +286,7 @@
   if(dialog&&!dialog.hasAttribute('open')){setFormBusy(form,false);for(const status of $$(statusSelector,form))clearRetry(status);return;}
   const statuses=[];for(const status of $$(statusSelector,form)){if(visible(status))statuses.push(status);else clearRetry(status);}
   const texts=statuses.map(statusText),ownBusy=form.dataset.rbEnhanceBusy==='true';
-  const nativeBusy=form.getAttribute('aria-busy')==='true'&&!ownBusy;
+  const nativeBusy=form.getAttribute('aria-busy')==='true';
   const hasError=texts.some(text=>errorPattern.test(text)),hasBusy=texts.some(text=>busyPattern.test(text)&&!successPattern.test(text)),hasSuccess=texts.some(text=>successPattern.test(text));
   if(hasError){setFormBusy(form,false);for(const status of statuses)if(errorPattern.test(statusText(status)))ensureRetry(status);}
   else if(hasBusy||nativeBusy)setFormBusy(form,true);
@@ -343,7 +349,7 @@
 
  /* One throttled observer covers dynamic dialogs, panels, searches and statuses. */
  const knownInputs=new Set();
- const trackInputs=()=>{for(const input of knownInputs)if(!input.isConnected)knownInputs.delete(input);for(const input of $$('input[type="file"]'))knownInputs.add(input);};
+ const trackInputs=()=>{for(const input of knownInputs)if(!input.isConnected){clearPreview(input);knownInputs.delete(input);}for(const input of $$('input[type="file"]'))knownInputs.add(input);};
  const syncAll=()=>{trackInputs();syncDialogs();enhanceMessages();enhanceSearches();enhanceFilterReset();enhanceMedia();enhanceImages();enhanceForms();scanStatuses();syncSheets();};
  let syncTimer=0;
  const scheduleSync=()=>{if(syncTimer||d.hidden)return;syncTimer=setTimeout(()=>{syncTimer=0;syncAll();},120);};
@@ -351,7 +357,7 @@
  d.addEventListener('visibilitychange',()=>{if(!d.hidden)scheduleSync();});
  const onMotion=()=>root.classList.toggle('rb-reduced-motion',reduced.matches);onMedia(reduced,onMotion);onMedia(mobile,()=>{root.classList.remove('rb-nav-hidden');scheduleSync();});onMotion();
  /* Object URLs are revoked on pagehide and rebuilt if the page returns from bfcache. */
- addEventListener('pagehide',()=>{for(const input of knownInputs)revokePreview(input);});
- addEventListener('pageshow',()=>{for(const input of knownInputs)renderPreview(input);scheduleSync();});
+ addEventListener('pagehide',()=>{for(const input of knownInputs)clearPreview(input);});
+ addEventListener('pageshow',scheduleSync);
  syncAll();scheduleSync();
 })();
