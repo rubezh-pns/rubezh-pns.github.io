@@ -112,3 +112,12 @@ body:has(#screen-messages:not([hidden]) :is(#dm,#rb-sc-chat):not([hidden])) #rb-
 #dm>#dm-form#dm-form{grid-template-areas:"quick" "fun" "label" "text" "actions" "status" "check" "emoji"}
 #dm #dm-form .rb-fun{grid-area:fun}
 #dm .dm-body.rb-bigemoji,#rb-sc-chat .rb-sc-bubble>p.rb-bigemoji,.rb-g-message p.rb-bigemoji{font-size:44px!important;line-height:1.2}
+/* компактное меню сообщения: реакции сверху, действия в две колонки */
+:is(.rb-g-message,.dm-card) :has(>:is(.rb-g-reaction-menu,.rb-dm-reaction-menu)):not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;padding:6px!important;background:#0f1d2bf7!important;border:1px solid #ffd9805c!important;border-radius:14px!important}
+:is(.rb-g-message,.dm-card) :is(.rb-g-reaction-menu,.rb-dm-reaction-menu){grid-column:1/-1;order:-1;display:flex!important;gap:3px;margin:0!important;padding:0!important}
+:is(.rb-g-message,.dm-card) :is(.rb-g-reaction-menu,.rb-dm-reaction-menu) button{flex:1 1 0;min-width:0!important;min-height:40px!important;height:40px;padding:0!important;font-size:1.25rem;background:#ffffff12!important;border-color:transparent!important;border-radius:999px!important}
+:is(.rb-g-message,.dm-card) :has(>:is(.rb-g-reaction-menu,.rb-dm-reaction-menu))>:not(.rb-g-reaction-menu,.rb-dm-reaction-menu){margin:0!important;min-width:0}
+:is(.rb-g-message,.dm-card) :has(>:is(.rb-g-reaction-menu,.rb-dm-reaction-menu))>button{min-height:40px!important;padding:4px 8px!important;font-size:.85rem!important;line-height:1.15;text-align:left;justify-content:flex-start;background:#ffffff10!important;border-color:transparent!important;color:#f2f7ff!important;border-radius:10px!important}
+/* строка быстрых эмодзи ниже */
+.rb-quick button{min-height:34px!important;height:34px;font-size:1.05rem}
+.rb-quick .rb-quick-size{font-size:.8rem}
