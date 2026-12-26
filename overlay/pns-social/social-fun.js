@@ -61,7 +61,11 @@
  const mark=host=>{for(const p of host.querySelectorAll('.dm-body,.rb-g-message p,.rb-sc-bubble>p')){const t=p.textContent.trim();
    const s=STICKERS.find(s=>stickerText(s)===t);
    p.classList.toggle('rb-sticker',!!s);if(s){p.dataset.icon=s[0];p.dataset.caption=s[1];p.dataset.tone=s[2];}
-   p.classList.toggle('rb-bigemoji',!s&&!!seg&&ONLY.test(t)&&[...seg.segment(t)].filter(s=>s.segment.trim()).length<=3);}};
+   let big=false;
+   if(!s&&t&&seg&&ONLY.test(t)){
+    const count=[...seg.segment(t)].filter(x=>x.segment.trim()).length;big=count>0&&count<=3;
+   }
+   p.classList.toggle('rb-bigemoji',big);}};
  for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host){new MutationObserver(()=>mark(host)).observe(host,{childList:true,subtree:true,characterData:true});mark(host);}}
 })();
 /* Фото в переписке: каждый новый показ после штатной проверки доступа.
