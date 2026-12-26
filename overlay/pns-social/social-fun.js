@@ -63,24 +63,55 @@
    p.classList.toggle('rb-bigemoji',!s&&!!seg&&ONLY.test(t)&&[...seg.segment(t)].filter(s=>s.segment.trim()).length<=3);}};
  for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host){new MutationObserver(()=>mark(host)).observe(host,{childList:true,subtree:true,characterData:true});mark(host);}}
 })();
-/* фото в переписке показываются сразу; по нажатию открывается штатный просмотр */
+/* Фото в переписке: каждый новый показ после штатной проверки доступа.
+   Без кэша содержимого, без сохранения в storage, с отменой устаревших запросов. */
 (()=>{'use strict';
- const cache=new Map(),waiting=new WeakMap();
- const show=(card,button,data)=>{if(!card.isConnected||card.querySelector('.rb-inline-photo'))return;
-  const frame=document.createElement('button'),img=document.createElement('img');frame.type='button';frame.className='rb-inline-photo';frame.setAttribute('aria-label','Открыть фото');
-  img.src=data.image;img.alt=data.caption||'Фото';frame.append(img);if(data.caption){const c=document.createElement('span');c.textContent=data.caption;frame.append(c);}
-  frame.addEventListener('click',()=>button.click());
-  const history=card.parentElement,bottom=history&&history.scrollHeight-history.scrollTop-history.clientHeight<120;
-  img.addEventListener('load',()=>{if(bottom)history.scrollTop=history.scrollHeight;},{once:true});
-  button.before(frame);card.classList.add('rb-has-photo');};
- const load=async card=>{const job=waiting.get(card);if(!job)return;waiting.delete(card);
-  try{const snap=await job.read(job.ref);const p=snap.exists()&&snap.data();
-   if(!p||!job.good(p.image)){cache.delete(job.ref.path);card.querySelector('.rb-inline-photo')?.remove();card.classList.remove('rb-has-photo');return;}
-   const data={image:p.image,caption:typeof p.caption==='string'?p.caption.slice(0,240):'',at:Date.now()};
-   cache.set(job.ref.path,data);if(cache.size>40)cache.delete(cache.keys().next().value);show(card,job.button,data);
-  }catch{/* остаётся штатная кнопка «Открыть фото» */}};
- const near=new IntersectionObserver(list=>{for(const e of list)if(e.isIntersecting){near.unobserve(e.target);load(e.target);}},{rootMargin:'300px'});
- window.rbInlinePhoto=(card,button,ref,read,good)=>queueMicrotask(()=>{const hit=cache.get(ref.path);
-  if(hit){show(card,button,hit);if(Date.now()-hit.at<60000)return;}
-  waiting.set(card,{button,ref,read,good});near.observe(card);});
+ const jobs=new Map();let timer=null;
+ const t=(ru,en)=>document.documentElement.lang.toLowerCase().startsWith('en')?en:ru;
+ const inView=job=>{
+  try{return job.card.isConnected&&job.button.isConnected&&job.card.contains(job.button)&&
+   !job.card.closest('#social[hidden],#screen-messages[hidden],#dm[hidden],#rb-group-dialog:not([open])')&&job.allowed()===true}
+  catch{return false}
+ };
+ const current=job=>jobs.get(job.card)===job&&inView(job);
+ const stopTimer=()=>{if(!jobs.size&&timer!==null){clearInterval(timer);timer=null}};
+ const drop=job=>{if(jobs.get(job.card)!==job)return;jobs.delete(job.card);near?.unobserve(job.card);
+  const frame=job.frame;if(frame){frame.querySelector('img')?.removeAttribute('src');frame.remove()}
+  job.card.classList.remove('rb-has-photo');stopTimer()};
+ const sweep=()=>{for(const job of jobs.values())if(!inView(job))drop(job)};
+ const show=(job,data)=>{
+  if(!current(job))return;
+  const frame=document.createElement('button'),img=document.createElement('img');frame.type='button';frame.className='rb-inline-photo';frame.setAttribute('aria-label',t('Открыть фото','Open photo'));
+  img.alt=data.caption||t('Фото','Photo');frame.append(img);
+  if(data.caption){const c=document.createElement('span');c.textContent=data.caption;frame.append(c);}
+  const history=job.card.parentElement,bottom=history&&history.scrollHeight-history.scrollTop-history.clientHeight<120;
+  frame.addEventListener('click',()=>{if(!current(job)){drop(job);return}job.button.click()});
+  img.addEventListener('load',()=>{if(current(job)&&bottom&&history?.isConnected)history.scrollTop=history.scrollHeight;},{once:true});
+  job.frame=frame;job.button.before(frame);job.card.classList.add('rb-has-photo');img.src=data.image
+ };
+ const load=async job=>{
+  if(!current(job)){drop(job);return}
+  try{
+   const snap=await job.read(job.ref);
+   if(!current(job)){drop(job);return}
+   const data=snap.exists()&&snap.data();
+   if(!data||snap.metadata?.fromCache||snap.metadata?.hasPendingWrites||!job.good(data.image)){drop(job);return}
+   show(job,{image:data.image,caption:typeof data.caption==='string'?data.caption.slice(0,240):''})
+  }catch{drop(job)}
+ };
+ const near=typeof IntersectionObserver==='function'?new IntersectionObserver(list=>{for(const e of list)if(e.isIntersecting){
+  near.unobserve(e.target);const job=jobs.get(e.target);if(job&&!job.started){job.started=true;load(job)}
+ }},{rootMargin:'300px'}):null;
+ window.rbInlinePhoto=(card,button,ref,read,good,allowed)=>queueMicrotask(()=>{
+  if(!near||typeof allowed!=='function'||typeof read!=='function'||typeof good!=='function'||!ref||!card||!button)return;
+  if(jobs.has(card))return;
+  const job={card,button,ref,read,good,allowed,started:false,frame:null};
+  if(!inView(job))return;
+  jobs.set(card,job);near.observe(card);if(timer===null)timer=setInterval(sweep,400)
+ });
+ // Native viewer invokes this after removal or after a denied/unavailable read.
+ window.rbInlinePhotoForget=ref=>{if(!ref)return;for(const job of jobs.values())if(job.ref.path===ref.path)drop(job)};
+ new MutationObserver(sweep).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open']});
+ new MutationObserver(()=>{for(const job of jobs.values())if(job.frame){job.frame.setAttribute('aria-label',t('Открыть фото','Open photo'));const img=job.frame.querySelector('img');if(img&&!job.frame.querySelector('span'))img.alt=t('Фото','Photo')}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ window.addEventListener('pagehide',()=>{for(const job of jobs.values())drop(job)});
 })();

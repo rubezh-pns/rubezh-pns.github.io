@@ -202,7 +202,8 @@ form.rb-composer>p:empty{display:none}
 #rb-sc-reply.rb-composer>button[type=submit]{font-size:0}#rb-sc-reply.rb-composer>button[type=submit]::before{content:'➤';font-size:1.1rem}
 /* шапка и лента */
 #rb-group-dialog:has(#rb-g-chat-view:not([hidden])) #rb-g-close{display:none}
-.rb-g-message.rb-cont>header,.dm-card.rb-cont>header,.rb-sc-bubble.rb-cont>header{display:none!important}
+.rb-g-message.rb-cont>header:not(:has(button,a,summary,[role=button])),.dm-card.rb-cont>header:not(:has(button,a,summary,[role=button])),.rb-sc-bubble.rb-cont>header:not(:has(button,a,summary,[role=button])){display:none!important}
+:is(.rb-g-message,.dm-card,.rb-sc-bubble).rb-cont>header:has(button,a,summary,[role=button])>.rb-g-sender-name{display:none!important}
 .rb-g-message.rb-cont.rb-cont,.dm-card.rb-cont.rb-cont{margin-top:-5px!important}
 .rb-g-message.rb-more .rb-g-chat-avatar,.dm-card.rb-more .rb-dm-message-avatar{visibility:hidden}
 /* список диалогов и бесед */
