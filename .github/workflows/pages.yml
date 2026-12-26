@@ -21,8 +21,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download pages-stamina-budget-v122-20261226 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
-          echo 'bde5b610c039fdad3a379e247145ab3e52ee7377c4c66cd594d7923d72a22e11  rubezh-public-pages.zip' | sha256sum --check --strict
+          gh release download pages-dm-new-boundary-v123-20261226 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
+          echo 'da3b0ffca493864cefca7e4b1683a9c55733a2247cb9a68c6ca9bda1c407e9a5  rubezh-public-pages.zip' | sha256sum --check --strict
           python3 - <<'PY'
           from pathlib import Path, PurePosixPath
           import stat, zipfile
