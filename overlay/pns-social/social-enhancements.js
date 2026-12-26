@@ -316,6 +316,12 @@
   }
  };
 
+ /* The compact toggles must not scroll the composer between pointerdown and
+    pointerup by stealing focus. Keyboard activation still uses native buttons. */
+ d.addEventListener('mousedown',event=>{
+  const toggle=event.target.closest?.('form.rb-composer > .rb-plus,form.rb-composer > .rb-fun-toggle');
+  if(toggle&&!toggle.disabled&&event.button===0)event.preventDefault();
+ },true);
  /* Mobile sheets share one backdrop and one close button per panel. */
  let backdrop=null,sheetOpen=false;
  const sheetPanels=()=>$$('.rb-fun,.rb-tray');
@@ -324,18 +330,29 @@
   if(panel.classList.contains('rb-tray')){const plus=form?.querySelector('.rb-plus');if(plus&&form.classList.contains('rb-tray-open'))plus.click();else{form?.classList.remove('rb-tray-open');panel.setAttribute('aria-hidden','true');}}
   else{const toggle=form?.querySelector('.rb-fun-toggle');if(toggle?.getAttribute('aria-expanded')==='true')toggle.click();else{panel.hidden=true;toggle?.setAttribute('aria-expanded','false');}}
   syncSheets();
+  const opener=form?.querySelector(panel.classList.contains('rb-tray')?'.rb-plus':'.rb-fun-toggle');
+  if(opener&&visible(opener)&&!opener.disabled)focus(opener);
  };
  const ensureSheetChrome=panel=>{
   if(panel.querySelector('.rb-sheet-head'))return;const head=d.createElement('div');head.className='rb-sheet-head';const label=d.createElement('span');label.textContent=panel.classList.contains('rb-tray')?t('Вложения','Attachments'):t('Стикеры и игры','Stickers and games');const close=d.createElement('button');close.type='button';close.className='rb-sheet-close';close.textContent='×';close.setAttribute('aria-label',t('Закрыть панель','Close panel'));
   close.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();closeSheet(panel);});head.append(label,close);panel.prepend(head);
  };
- const openSheets=()=>mobile.matches?sheetPanels().filter(panel=>visible(panel)&&(panel.classList.contains('rb-fun')?!panel.hidden:panel.closest('form')?.classList.contains('rb-tray-open'))):[];
+ const openSheets=()=>mobile.matches?sheetPanels().filter(panel=>visible(panel)&&!panel.closest('[inert]')&&panel.getClientRects().length&&getComputedStyle(panel).visibility!=='hidden'&&(panel.classList.contains('rb-fun')?!panel.hidden:panel.closest('form')?.classList.contains('rb-tray-open'))):[];
  const syncSheets=()=>{
-  for(const panel of sheetPanels())ensureSheetChrome(panel);
+  for(const panel of sheetPanels()){
+   ensureSheetChrome(panel);
+   const form=panel.closest('form');
+   if(form&&(!visible(form)||form.closest('[inert]')||getComputedStyle(form).visibility==='hidden')){
+    if(panel.classList.contains('rb-fun')&&!panel.hidden){panel.hidden=true;form.querySelector('.rb-fun-toggle')?.setAttribute('aria-expanded','false');}
+    if(panel.classList.contains('rb-tray')&&form.classList.contains('rb-tray-open')){form.classList.remove('rb-tray-open');panel.setAttribute('aria-hidden','true');form.querySelector('.rb-plus')?.setAttribute('aria-expanded','false');}
+   }
+  }
   const sheets=openSheets(),sheet=sheets[0];sheetOpen=!!sheet;
   if(!sheet){if(backdrop&&!backdrop.hidden)backdrop.hidden=true;root.classList.remove('rb-sheet-open');root.classList.remove('rb-nav-hidden');return;}
   if(!backdrop){backdrop=d.createElement('div');backdrop.className='rb-sheet-backdrop';backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');backdrop.addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();for(const panel of openSheets())closeSheet(panel);});}
-  const host=sheet.closest('dialog')||body;if(backdrop.parentElement!==host)host.append(backdrop);if(backdrop.hidden)backdrop.hidden=false;root.classList.add('rb-sheet-open');root.classList.remove('rb-nav-hidden');
+  /* The sheet is inside a translated/isolated chat and composer. Keep
+     backdrop inside the SAME stacking context so it cannot cover its sheet. */
+  const host=sheet.closest('form');if(!host||!visible(host)){backdrop.hidden=true;return;}if(backdrop.parentElement!==host)host.append(backdrop);if(backdrop.hidden)backdrop.hidden=false;root.classList.add('rb-sheet-open');root.classList.remove('rb-nav-hidden');
  };
 
  /* Hide the mobile chat nav only while scrolling down; show it again on scroll up. */
@@ -350,10 +367,38 @@
  /* One throttled observer covers dynamic dialogs, panels, searches and statuses. */
  const knownInputs=new Set();
  const trackInputs=()=>{for(const input of knownInputs)if(!input.isConnected){clearPreview(input);knownInputs.delete(input);}for(const input of $$('input[type="file"]'))knownInputs.add(input);};
- const syncAll=()=>{trackInputs();syncDialogs();enhanceMessages();enhanceSearches();enhanceFilterReset();enhanceMedia();enhanceImages();enhanceForms();scanStatuses();syncSheets();};
+ /* Keep an accepted-contact chat in the visible phone viewport, including
+    keyboard resizing. Do not fetch history or acknowledge read receipts. */
+ const contact=d.getElementById('rb-sc-chat'),contactHistory=d.getElementById('rb-sc-history');
+ const contactOpen=()=>contact&&contactHistory&&visible(contact)&&!contact.closest('[inert]')&&contact.closest('details')?.open&&d.querySelector('#screen-messages:not([hidden])')&&!d.querySelector('#screen-messages:not([hidden]) #dm:not([hidden])');
+ const syncContactViewport=()=>{
+  if(!contact)return;
+  if(!contactOpen()){contact.style.removeProperty('--rb-sc-vheight');contact.style.removeProperty('--rb-sc-vtop');return;}
+  const vv=window.visualViewport,h=Math.max(1,Math.floor(vv?.height||innerHeight)),top=Math.max(0,Math.floor(vv?.offsetTop||0));
+  const bottom=contactHistory.scrollHeight-contactHistory.scrollTop-contactHistory.clientHeight<50;
+  if(contact.style.getPropertyValue('--rb-sc-vheight')!==h+'px')contact.style.setProperty('--rb-sc-vheight',h+'px');
+  if(contact.style.getPropertyValue('--rb-sc-vtop')!==top+'px')contact.style.setProperty('--rb-sc-vtop',top+'px');
+  if(bottom)requestAnimationFrame(()=>{if(contactOpen())contactHistory.scrollTop=contactHistory.scrollHeight;});
+ };
+ window.visualViewport?.addEventListener('resize',syncContactViewport);window.visualViewport?.addEventListener('scroll',syncContactViewport);
+ addEventListener('resize',syncContactViewport,{passive:true});
+ /* Short visible timestamps use the already rendered native datetime.
+    Full original dates stay in the time element and its accessible tooltip. */
+ const compactTimes=()=>{
+  const locale=t('ru-RU','en-US');let fmt,fullFmt;try{fmt=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',hour12:false});fullFmt=new Intl.DateTimeFormat(locale,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch{return;}
+  for(const time of $$('#dm-list .dm-card .rb-dm-message-footer time[datetime],#rb-g-history .rb-g-message .rb-g-message-footer time[datetime],#rb-sc-history .rb-sc-bubble time.rb-sc-message-time[datetime]')){
+   const date=new Date(time.dateTime);if(!Number.isFinite(date.getTime()))continue;
+   const value=fmt.format(date);if(time.dataset.rbClock!==value)time.dataset.rbClock=value;
+   const full=fullFmt.format(date);
+   if(!time.hasAttribute('title')||time.dataset.rbClockTitle===time.getAttribute('title')){if(time.title!==full)time.title=full;time.dataset.rbClockTitle=full;}
+   if(!time.hasAttribute('aria-label')||time.dataset.rbClockLabel===time.getAttribute('aria-label')){if(time.getAttribute('aria-label')!==full)time.setAttribute('aria-label',full);time.dataset.rbClockLabel=full;}
+  }
+ };
+ const syncAll=()=>{trackInputs();syncDialogs();enhanceMessages();enhanceSearches();enhanceFilterReset();enhanceMedia();enhanceImages();enhanceForms();scanStatuses();syncSheets();syncContactViewport();compactTimes();};
  let syncTimer=0;
  const scheduleSync=()=>{if(syncTimer||d.hidden)return;syncTimer=setTimeout(()=>{syncTimer=0;syncAll();},120);};
  const observer=new MutationObserver(scheduleSync);observer.observe(body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open','disabled','aria-busy']});
+ observer.observe(root,{attributes:true,attributeFilter:['lang']});
  d.addEventListener('visibilitychange',()=>{if(!d.hidden)scheduleSync();});
  const onMotion=()=>root.classList.toggle('rb-reduced-motion',reduced.matches);onMedia(reduced,onMotion);onMedia(mobile,()=>{root.classList.remove('rb-nav-hidden');scheduleSync();});onMotion();
  /* Object URLs are revoked on pagehide and rebuilt if the page returns from bfcache. */
