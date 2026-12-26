@@ -121,3 +121,33 @@ body:has(#screen-messages:not([hidden]) :is(#dm,#rb-sc-chat):not([hidden])) #rb-
 /* строка быстрых эмодзи ниже */
 .rb-quick button{min-height:34px!important;height:34px;font-size:1.05rem}
 .rb-quick .rb-quick-size{font-size:.8rem}
+/* наклейки */
+.rb-quick .rb-fun-toggle{flex:0 0 auto;padding:0 12px;font-size:.85rem;font-weight:700;background:linear-gradient(135deg,#ffb84d,#ff6f91)!important;border:0!important;color:#2a1020!important}
+.rb-st-a{--g:linear-gradient(145deg,#1f8a62,#0c3f4e)}.rb-st-b{--g:linear-gradient(145deg,#d0465a,#6b1c3a)}.rb-st-c{--g:linear-gradient(145deg,#c98a1e,#6d3b12)}
+.rb-st-d{--g:linear-gradient(145deg,#3f7fd0,#22336e)}.rb-st-e{--g:linear-gradient(145deg,#8a55c8,#3d2470)}.rb-st-f{--g:linear-gradient(145deg,#2d5aa8,#171a4a)}.rb-st-g{--g:linear-gradient(145deg,#e0558c,#7a2056)}
+.rb-fun .rb-fun-sticker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 0 calc(33.333% - 4px);min-height:86px;background:var(--g)!important;border:2px solid #ffffff59!important;border-radius:18px;padding:4px}
+.rb-fun-sticker b{font-size:2.3rem;line-height:1.1;font-weight:400}.rb-fun-sticker span{font-size:.72rem;font-weight:800}
+p[data-tone=a]{--g:linear-gradient(145deg,#1f8a62,#0c3f4e)}p[data-tone=b]{--g:linear-gradient(145deg,#d0465a,#6b1c3a)}p[data-tone=c]{--g:linear-gradient(145deg,#c98a1e,#6d3b12)}
+p[data-tone=d]{--g:linear-gradient(145deg,#3f7fd0,#22336e)}p[data-tone=e]{--g:linear-gradient(145deg,#8a55c8,#3d2470)}p[data-tone=f]{--g:linear-gradient(145deg,#2d5aa8,#171a4a)}p[data-tone=g]{--g:linear-gradient(145deg,#e0558c,#7a2056)}
+:is(#dm .dm-body,#rb-sc-chat .rb-sc-bubble>p,.rb-g-message p).rb-sticker{display:flex;flex-direction:column;align-items:center;width:172px;margin:4px auto!important;padding:14px 8px 12px!important;border-radius:26px;background:var(--g)!important;border:3px solid #ffffffb3;box-shadow:0 0 20px #ffd27a66;color:transparent!important;font-size:0!important}
+.rb-sticker::before{content:attr(data-icon);font-size:78px;line-height:1.15;color:#fff;animation:rb-bob 2s ease-in-out infinite}
+.rb-sticker::after{content:attr(data-caption);font-size:17px;font-weight:800;color:#fff;text-shadow:0 1px 4px #0008;text-align:center}
+@keyframes rb-bob{0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}50%{transform:translateY(-6px) rotate(6deg) scale(1.08)}}
+.rb-burst{position:fixed;left:50%;bottom:160px;z-index:70;pointer-events:none;font-style:normal;font-size:24px;color:#ffe08a;text-shadow:0 0 8px #ffb84d;opacity:0;animation:rb-burst 1.3s ease-out forwards}
+@keyframes rb-burst{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.3) rotate(220deg)}}
+/* движение: только прозрачность на экранах, чтобы не сломать полноэкранный чат */
+@keyframes rb-fade{from{opacity:0}}
+@keyframes rb-pop{from{opacity:0;transform:translateY(10px) scale(.95)}}
+@keyframes rb-shine{to{background-position:200% 0}}
+#social [id^=screen-]:not([hidden]),#welcome:not([hidden]){animation:rb-fade .35s ease-out}
+.rb-fun:not([hidden]),:is(.rb-g-reaction-menu,.rb-dm-reaction-menu) button{animation:rb-pop .25s ease-out backwards}
+.rb-fun-content>*{animation:rb-pop .3s ease-out backwards}
+.rb-fun-content>:nth-child(3n+2){animation-delay:.05s}.rb-fun-content>:nth-child(3n){animation-delay:.1s}
+#social button,#welcome button{transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+#social button:active:not(:disabled),#welcome button:active:not(:disabled),.rb-fun button:active{transform:scale(.94);filter:brightness(1.15)}
+#social-nav .nav-button[aria-current=page] svg{animation:rb-pop .35s ease-out}
+html.rb-ny #social .screen-title h2{background:linear-gradient(90deg,#fff3d6,#ffc966,#ff9db5,#9fdcff,#fff3d6) 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none;filter:drop-shadow(0 0 8px #ffb84d80);animation:rb-shine 6s linear infinite}
+@media(hover:hover){#social .panel{transition:box-shadow .25s}#social .panel:hover{box-shadow:0 0 26px #ffd98055!important}}
+@media(prefers-reduced-motion:reduce){.rb-sticker::before,.rb-fun,.rb-fun-content>*,#social [id^=screen-],#welcome,html.rb-ny #social .screen-title h2,#social-nav svg,.rb-dm-reaction-menu button,.rb-g-reaction-menu button{animation:none!important}}
+#dm #dm-form .rb-fun-content{max-height:min(190px,27vh)}
+#dm #dm-form .rb-quick{min-height:36px}

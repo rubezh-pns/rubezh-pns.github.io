@@ -1,7 +1,14 @@
 /* ✨ в переписке: стикеры, открытки, фразы, игры, крупные эмодзи. Отправка идёт только через штатные формы. */
 (()=>{'use strict';
  const d=document,$=id=>d.getElementById(id);
- const STICKERS=['🎄✨','🎅🎁','⛄❄️','🥂🎆','🦌🛷','🍊🎄','🎉🥳','❤️🔥','🤝💪','😂😂😂','😴🌙','🫡'];
+ /* наклейка = обычный текст «значок + подпись»; у получателя рисуется карточкой с анимацией */
+ const STICKERS=[['🎄','С Новым годом!','a'],['🎅','Хо-хо-хо!','b'],['🎁','Тебе подарок','c'],['⛄','Обнимаю','d'],['🥂','За нас!','e'],['🎆','Ура!','f'],
+  ['🔥','Огонь!','b'],['❤️','Люблю','g'],['🤝','Договорились','c'],['😂','Не могу!','e'],['😴','Я спать','f'],['🛡️','За альянс!','d']];
+ const stickerText=([icon,caption])=>icon+' '+caption;
+ const burst=(host,icon)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<18;i++){const x=d.createElement('i');x.className='rb-burst';x.setAttribute('aria-hidden','true');x.textContent=i%3?'✦':icon;
+   x.style.setProperty('--x',(Math.random()*300-150)+'px');x.style.setProperty('--y',(-80-Math.random()*320)+'px');x.style.animationDelay=(Math.random()*.15)+'s';
+   host.append(x);setTimeout(()=>x.remove(),1600);}};
  const PHRASES=['С наступающим! 🎄','С Новым годом! 🎆','Привет! Как дела?','Спокойной ночи 🌙','Доброе утро ☀️','Кто в игре?','Нужна помощь 🛡️','Всем на сбор! ⚔️','Спасибо! 🙏','Сейчас буду'];
  const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;};
  const pick=a=>a[rnd(a.length)];
@@ -26,14 +33,15 @@
   const form=$(formId),body=$(bodyId),bar=form?.querySelector('.rb-quick');if(!bar||!body)continue;
   const panel=d.createElement('div');panel.className='rb-fun';panel.hidden=true;
   const tabs=d.createElement('div');tabs.className='rb-fun-tabs';const content=d.createElement('div');content.className='rb-fun-content';panel.append(tabs,content);
-  const toggle=button('✨',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)show(0);});
+  const toggle=button('✨ Стикеры',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)show(0);},'rb-fun-toggle');
   toggle.setAttribute('aria-label','Стикеры, открытки и игры');toggle.setAttribute('aria-expanded','false');
   const close=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');};
   /* в пустом поле — отправляем сразу, к начатому тексту — только добавляем */
   const say=text=>{if(body.disabled||body.readOnly)return;const empty=!body.value.trim();const next=empty?text:body.value+' '+text;
     if(body.maxLength>0&&next.length>body.maxLength)return;body.value=next;body.dispatchEvent(new Event('input',{bubbles:true}));close();
-    const send=form.querySelector('button[type=submit],button.primary');if(empty&&send&&!send.disabled)form.requestSubmit(send);};
-  const sections=[['Стикеры',()=>STICKERS.map(s=>button(s,()=>say(s),'rb-fun-sticker'))],
+    const send=form.querySelector('button[type=submit],button.primary');if(empty&&send&&!send.disabled){form.requestSubmit(send);const s=STICKERS.find(s=>stickerText(s)===text);if(s)burst(form.closest('dialog')||d.body,s[0]);}};
+  const sections=[['Стикеры',()=>STICKERS.map(s=>{const x=button('',()=>say(stickerText(s)),'rb-fun-sticker rb-st-'+s[2]);x.setAttribute('aria-label','Наклейка: '+s[1]);
+    const i=d.createElement('b'),c=d.createElement('span');i.textContent=s[0];c.textContent=s[1];x.append(i,c);return x;})],
    ['Фразы',()=>PHRASES.map(s=>button(s,()=>say(s),'rb-fun-chip'))],
    ['Игры',()=>GAMES.map(([n,fn])=>button(n,()=>say(fn()),'rb-fun-chip'))]];
   const photo=photoId&&$(photoId);
@@ -47,6 +55,8 @@
  /* сообщение из одних эмодзи показываем крупно */
  const ONLY=/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D|\s)+$/u,seg=window.Intl?.Segmenter&&new Intl.Segmenter();
  const mark=host=>{for(const p of host.querySelectorAll('.dm-body,.rb-g-message p,.rb-sc-bubble>p')){const t=p.textContent.trim();
-   p.classList.toggle('rb-bigemoji',!!seg&&ONLY.test(t)&&[...seg.segment(t)].filter(s=>s.segment.trim()).length<=3);}};
+   const s=STICKERS.find(s=>stickerText(s)===t);
+   p.classList.toggle('rb-sticker',!!s);if(s){p.dataset.icon=s[0];p.dataset.caption=s[1];p.dataset.tone=s[2];}
+   p.classList.toggle('rb-bigemoji',!s&&!!seg&&ONLY.test(t)&&[...seg.segment(t)].filter(s=>s.segment.trim()).length<=3);}};
  for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host){new MutationObserver(()=>mark(host)).observe(host,{childList:true,subtree:true,characterData:true});mark(host);}}
 })();
