@@ -4,13 +4,17 @@
  const SIZES=['m','l','xl'];
  try{const s=localStorage.getItem(KEY);if(SIZES.includes(s))root.dataset.rbChatSize=s;}catch{}
  const grow=t=>{t.style.height='auto';if(t.scrollHeight)t.style.height=Math.min(t.scrollHeight+2,140)+'px';};
+ const submit=(form,send)=>{if(!send||send.disabled)return false;
+  if(typeof form.requestSubmit==='function'){try{form.requestSubmit(send);return true;}catch{}}
+  send.click();return true;
+ };
  const desktop=matchMedia('(hover:hover) and (pointer:fine)');
  for(const[formId,bodyId]of[['dm-form','dm-body'],['rb-g-compose','rb-g-body'],['rb-sc-reply','rb-sc-reply-body']]){
    const form=$(formId),body=$(bodyId);if(!form||!body)continue;
    body.addEventListener('input',()=>grow(body));body.addEventListener('focus',()=>grow(body));
    form.addEventListener('submit',()=>setTimeout(()=>grow(body),600));
    body.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!desktop.matches)return;
-     e.preventDefault();const send=form.querySelector('button[type=submit],button.primary');if(send&&!send.disabled&&body.value.trim())form.requestSubmit(send);});
+     e.preventDefault();const send=form.querySelector('button[type=submit],button.primary');if(send&&!send.disabled&&body.value.trim())submit(form,send);});
  }
  /* свайп по сообщению вправо = ответить */
  const CARD='.dm-card,.rb-g-message,.rb-sc-bubble';

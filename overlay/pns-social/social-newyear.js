@@ -13,7 +13,7 @@
  const garland=d.createElement('div');garland.id='rb-ny-garland';garland.setAttribute('aria-hidden','true');
  for(let i=0;i<24;i++)garland.append(d.createElement('i'));
  const button=d.createElement('button');button.type='button';button.id='rb-ny-toggle';button.className='ghost';button.textContent='❄';button.setAttribute('aria-label','Снег и огни');
- const ctx=canvas.getContext('2d');let flakes=[],frame=0,last=0;
+ const ctx=canvas.getContext('2d');let flakes=[],frame=0,last=0,resizeTimer=0;
  const make=(y)=>({x:Math.random()*innerWidth,y:y??-10,r:.7+Math.random()*1.8,v:18+Math.random()*34,p:Math.random()*6.28});
  const size=()=>{const k=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*k;canvas.height=innerHeight*k;ctx.setTransform(k,0,0,k,0,0);
    const count=Math.min(90,Math.round(innerWidth/8));flakes=Array.from({length:count},()=>make(Math.random()*innerHeight));};
@@ -26,7 +26,7 @@
    canvas.hidden=!on||calm.matches||d.hidden;garland.hidden=!on||d.hidden;
    if(!canvas.hidden){size();last=performance.now();frame=requestAnimationFrame(draw);}};
  button.addEventListener('click',()=>{on=!on;try{localStorage.setItem(KEY,on?'on':'off')}catch{}apply();});
- addEventListener('resize',()=>{if(!canvas.hidden&&Math.abs(canvas.clientWidth-parseFloat(canvas.width)/Math.min(devicePixelRatio||1,2))>1)size();});
+ addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!canvas.hidden)size();},120);});
  calm.addEventListener('change',apply);
  d.addEventListener('visibilitychange',apply);
  d.body.append(canvas);

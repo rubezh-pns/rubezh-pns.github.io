@@ -10,7 +10,7 @@
    x.style.setProperty('--x',(Math.random()*300-150)+'px');x.style.setProperty('--y',(-80-Math.random()*320)+'px');x.style.animationDelay=(Math.random()*.15)+'s';
    host.append(x);setTimeout(()=>x.remove(),1600);}};
  const PHRASES=['С наступающим! 🎄','С Новым годом! 🎆','Привет! Как дела?','Спокойной ночи 🌙','Доброе утро ☀️','Кто в игре?','Нужна помощь 🛡️','Всем на сбор! ⚔️','Спасибо! 🙏','Сейчас буду'];
- const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;};
+ const rnd=n=>{try{if(typeof globalThis.crypto?.getRandomValues==='function'){const a=new Uint32Array(1);globalThis.crypto.getRandomValues(a);return a[0]%n;}}catch{}return Math.floor(Math.random()*n);};
  const pick=a=>a[rnd(a.length)];
  const GAMES=[['🎲 Кубик',()=>'🎲 Выпало: '+(1+rnd(6))],['🪙 Монетка',()=>'🪙 '+pick(['Орёл','Решка'])],
   ['🔮 Шар ответов',()=>'🔮 '+pick(['Да, смело!','Скорее да','Звёзды пока молчат','Лучше подождать','Нет','Спроси после праздников'])],
@@ -28,20 +28,25 @@
   x.shadowBlur=0;x.font='600 30px sans-serif';x.fillStyle='#ffffffb0';x.fillText(`РУБЕЖ · ${cardYear}`,400,725);return c;};
  const sendCard=(photoButton,card)=>{draw(d.createElement('canvas'),card,800).toBlob(blob=>{if(!blob)return;photoButton.click();
    const dialog=$('rb-photo-dialog'),input=$('rb-photo-input');if(!dialog?.open||!input)return;
-   const box=new DataTransfer();box.items.add(new File([blob],'otkrytka.png',{type:'image/png'}));input.files=box.files;input.dispatchEvent(new Event('change',{bubbles:true}));},'image/png');};
+   try{if(typeof DataTransfer==='undefined'||typeof File==='undefined')return;const box=new DataTransfer();box.items.add(new File([blob],'otkrytka.png',{type:'image/png'}));input.files=box.files;input.dispatchEvent(new Event('change',{bubbles:true}));}catch{}},'image/png');};
  const button=(label,fn,cls)=>{const x=d.createElement('button');x.type='button';x.textContent=label;if(cls)x.className=cls;x.addEventListener('click',fn);return x;};
+ const submit=form=>{const send=form.querySelector('button[type=submit],button.primary');if(!send||send.disabled)return false;
+  if(typeof form.requestSubmit==='function'){try{form.requestSubmit(send);return true;}catch{}}
+  send.click();return true;
+ };
  for(const[formId,bodyId,photoId,before]of[['dm-form','dm-body','dm-photo','dm-emoji'],['rb-g-compose','rb-g-body','rb-g-photo','rb-g-emoji'],['rb-sc-reply','rb-sc-reply-body',null,'rb-sc-reply-emoji']]){
   const form=$(formId),body=$(bodyId),anchor=$(before);if(!form||!body||!anchor)continue;
-  const panel=d.createElement('div');panel.className='rb-fun';panel.hidden=true;
+  const panel=d.createElement('div');panel.className='rb-fun';panel.hidden=true;panel.id=formId+'-fun-panel';
+  panel.setAttribute('role','group');panel.setAttribute('aria-label','Стикеры, открытки и игры');
   const tabs=d.createElement('div');tabs.className='rb-fun-tabs';const content=d.createElement('div');content.className='rb-fun-content';panel.append(tabs,content);
   const toggle=button('',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)show(0);},'ghost rb-fun-toggle');
   for(const[tag,value]of[['b','✨'],['span','Стикеры']]){const x=d.createElement(tag);x.textContent=value;toggle.append(x);}
-  toggle.setAttribute('aria-label','Стикеры, открытки и игры');toggle.setAttribute('aria-expanded','false');
+  toggle.setAttribute('aria-label','Стикеры, открытки и игры');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',panel.id);
   const close=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');};
   /* в пустом поле — отправляем сразу, к начатому тексту — только добавляем */
   const say=text=>{if(body.disabled||body.readOnly)return;const empty=!body.value.trim();const next=empty?text:body.value+' '+text;
     if(body.maxLength>0&&next.length>body.maxLength)return;body.value=next;body.dispatchEvent(new Event('input',{bubbles:true}));close();
-    const send=form.querySelector('button[type=submit],button.primary');if(empty&&send&&!send.disabled){form.requestSubmit(send);const s=STICKERS.find(s=>stickerText(s)===text);if(s)burst(form.closest('dialog')||d.body,s[0]);}};
+    if(empty&&submit(form)){const s=STICKERS.find(s=>stickerText(s)===text);if(s)burst(form.closest('dialog')||d.body,s[0]);}};
   const sections=[['Стикеры',()=>STICKERS.map(s=>{const x=button('',()=>say(stickerText(s)),'rb-fun-sticker rb-st-'+s[2]);x.setAttribute('aria-label','Наклейка: '+s[1]);
     const i=d.createElement('b'),c=d.createElement('span');i.textContent=s[0];c.textContent=s[1];x.append(i,c);return x;})],
    ['Фразы',()=>PHRASES.map(s=>button(s,()=>say(s),'rb-fun-chip'))],
@@ -55,6 +60,8 @@
   const resize=button('Аа',()=>{const sizes=['m','l','xl'],next=sizes[(sizes.indexOf(d.documentElement.dataset.rbChatSize||'m')+1)%3];d.documentElement.dataset.rbChatSize=next;try{localStorage.setItem('rubezh-chat-size-v1',next)}catch{}},'rb-fun-size');
   resize.setAttribute('aria-label','Размер текста сообщений');tabs.append(resize);
   form.addEventListener('submit',close);
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();close();toggle.focus();}});
+  d.addEventListener('pointerdown',e=>{if(!form.contains(e.target))close();});
  }
  /* сообщение из одних эмодзи показываем крупно */
  const ONLY=/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D|\s)+$/u,seg=window.Intl?.Segmenter&&new Intl.Segmenter();
@@ -92,6 +99,7 @@
   const history=job.card.parentElement,bottom=history&&history.scrollHeight-history.scrollTop-history.clientHeight<120;
   frame.addEventListener('click',()=>{if(!current(job)){drop(job);return}job.button.click()});
   img.addEventListener('load',()=>{if(current(job)&&bottom&&history?.isConnected)history.scrollTop=history.scrollHeight;},{once:true});
+  img.addEventListener('error',()=>drop(job),{once:true});
   job.frame=frame;job.button.before(frame);job.card.classList.add('rb-has-photo');img.src=data.image
  };
  const load=async job=>{
@@ -107,7 +115,8 @@
  const near=typeof IntersectionObserver==='function'?new IntersectionObserver(list=>{for(const e of list)if(e.isIntersecting){
   near.unobserve(e.target);const job=jobs.get(e.target);if(job&&!job.started){job.started=true;load(job)}
  }},{rootMargin:'300px'}):null;
- window.rbInlinePhoto=(card,button,ref,read,good,allowed)=>queueMicrotask(()=>{
+ const later=fn=>typeof queueMicrotask==='function'?queueMicrotask(fn):setTimeout(fn,0);
+ window.rbInlinePhoto=(card,button,ref,read,good,allowed)=>later(()=>{
   if(!near||typeof allowed!=='function'||typeof read!=='function'||typeof good!=='function'||!ref||!card||!button)return;
   if(jobs.has(card))return;
   const job={card,button,ref,read,good,allowed,started:false,frame:null};
