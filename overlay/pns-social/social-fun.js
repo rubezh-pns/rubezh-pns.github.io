@@ -73,7 +73,10 @@
     const count=[...seg.segment(t)].filter(x=>x.segment.trim()).length;big=count>0&&count<=3;
    }
    p.classList.toggle('rb-bigemoji',big);}};
- for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host){new MutationObserver(()=>mark(host)).observe(host,{childList:true,subtree:true,characterData:true});mark(host);}}
+ const markHosts=()=>{for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host)mark(host);}};
+ const markObserver=new MutationObserver(markHosts);
+ for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host)markObserver.observe(host,{childList:true,subtree:true,characterData:true});}
+ markHosts();
 })();
 /* Фото в переписке: каждый новый показ после штатной проверки доступа.
    Без кэша содержимого, без сохранения в storage, с отменой устаревших запросов. */
@@ -125,7 +128,8 @@
  });
  // Native viewer invokes this after removal or after a denied/unavailable read.
  window.rbInlinePhotoForget=ref=>{if(!ref)return;for(const job of jobs.values())if(job.ref.path===ref.path)drop(job)};
- new MutationObserver(sweep).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open']});
- new MutationObserver(()=>{for(const job of jobs.values())if(job.frame){job.frame.setAttribute('aria-label',t('Открыть фото','Open photo'));const img=job.frame.querySelector('img');if(img&&!job.frame.querySelector('span'))img.alt=t('Фото','Photo')}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ const photoObserver=new MutationObserver(()=>{sweep();for(const job of jobs.values())if(job.frame){job.frame.setAttribute('aria-label',t('Открыть фото','Open photo'));const img=job.frame.querySelector('img');if(img&&!job.frame.querySelector('span'))img.alt=t('Фото','Photo')}});
+ photoObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open']});
+ photoObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  window.addEventListener('pagehide',()=>{for(const job of jobs.values())drop(job)});
 })();

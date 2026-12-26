@@ -1,0 +1,214 @@
+/* Progressive enhancement layer for the original Rubezh dark interface. */
+.rb-sr-only {
+ position: absolute !important;
+ width: 1px !important;
+ height: 1px !important;
+ padding: 0 !important;
+ margin: -1px !important;
+ overflow: hidden !important;
+ clip: rect(0, 0, 0, 0) !important;
+ white-space: nowrap !important;
+ border: 0 !important;
+}
+html.rb-enhanced .rb-search-clear,
+html.rb-enhanced .rb-filter-reset,
+html.rb-enhanced .rb-retry,
+html.rb-enhanced .rb-sheet-close {
+ display: inline-grid;
+ place-items: center;
+ min-width: 34px;
+ min-height: 34px;
+ padding: 0 9px;
+ border: 1px solid #31445c;
+ border-radius: 10px;
+ background: #172a40;
+ color: #e8f0f8;
+ cursor: pointer;
+}
+html.rb-enhanced .rb-search-clear { font-size: 1.25rem; line-height: 1; }
+html.rb-enhanced .rb-search-clear[hidden],
+html.rb-enhanced .rb-search-count[hidden],
+html.rb-enhanced .rb-filter-reset[hidden],
+html.rb-enhanced .rb-retry[hidden],
+html.rb-enhanced .rb-media-preview[hidden],
+html.rb-enhanced .rb-media-status[hidden],
+html.rb-enhanced .rb-form-progress[hidden],
+html.rb-enhanced .rb-sheet-backdrop[hidden] { display: none !important; }
+html.rb-enhanced .rb-search-count {
+ display: inline-block;
+ margin-inline: 6px;
+ color: #9aabc0;
+ font-size: .78rem;
+ white-space: nowrap;
+}
+html.rb-enhanced .rb-search-count.is-empty { color: #fda4af; }
+html.rb-enhanced .rb-filter-reset { margin-inline-start: auto; font-size: .78rem; }
+html.rb-enhanced .rb-local-filter {
+ display: block;
+ width: 100%;
+ box-sizing: border-box;
+ margin: 8px 0;
+ padding: 10px 12px;
+ border: 1px solid #31445c;
+ border-radius: 12px;
+ background: #0c1726;
+ color: #e8f0f8;
+}
+html.rb-enhanced input[type="search"]::-webkit-search-cancel-button { display: none; }
+html.rb-enhanced .rb-local-empty {
+ margin: 10px 0;
+ padding: 14px;
+ border: 1px dashed #45617e;
+ border-radius: 12px;
+ color: #9aabc0;
+ text-align: center;
+}
+html.rb-enhanced .rb-local-empty[hidden] { display: none !important; }
+html.rb-enhanced .rb-local-filtered { display: none !important; }
+
+/* Native form progress is indeterminate because the native sender owns the bytes. */
+html.rb-enhanced .rb-form-progress { flex: 1 0 100%; width: 100%; padding: 3px 0; }
+html.rb-enhanced .rb-progress-track {
+ height: 4px;
+ overflow: hidden;
+ border-radius: 999px;
+ background: #263a52;
+}
+html.rb-enhanced .rb-progress-fill {
+ display: block;
+ width: 38%;
+ height: 100%;
+ border-radius: inherit;
+ background: linear-gradient(90deg, #38bdf8, #2563eb);
+ animation: rb-enhance-progress 1.25s ease-in-out infinite;
+}
+@keyframes rb-enhance-progress {
+ from { transform: translateX(-110%); }
+ to { transform: translateX(360%); }
+}
+
+/* Local file previews never replace the native FileList or upload logic. */
+html.rb-enhanced .rb-media-preview {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+ gap: 8px;
+ width: 100%;
+ margin-top: 8px;
+}
+html.rb-enhanced .rb-media-item {
+ min-width: 0;
+ overflow: hidden;
+ border: 1px solid #31445c;
+ border-radius: 12px;
+ background: #111f32;
+}
+html.rb-enhanced .rb-media-item.has-error { border-color: #fb7185; }
+html.rb-enhanced .rb-media-item img {
+ display: block;
+ width: 100%;
+ height: 92px;
+ object-fit: cover;
+ background: #0c1726;
+}
+html.rb-enhanced .rb-media-file-icon {
+ display: grid;
+ place-items: center;
+ height: 92px;
+ font-size: 2rem;
+}
+html.rb-enhanced .rb-media-meta {
+ display: block;
+ overflow: hidden;
+ padding: 6px 8px;
+ color: #b7c7d9;
+ font-size: .72rem;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+}
+html.rb-enhanced .rb-media-status {
+ flex: 1 0 100%;
+ margin: 6px 0 0;
+ color: #fda4af;
+ font-size: .82rem;
+}
+html.rb-enhanced .rb-retry { margin: 6px 0; }
+
+/* Mobile bottom sheets are optional; desktop keeps the compact composer. */
+html.rb-enhanced .rb-sheet-head { display: none; }
+html.rb-enhanced .rb-sheet-backdrop { display: none; }
+html.rb-enhanced form.rb-composer > .rb-tray[aria-hidden="true"] { display: none !important; }
+@media (max-width: 700px) {
+ html.rb-enhanced .rb-sheet-head {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 6px;
+  color: #e8f0f8;
+  font-size: .82rem;
+  font-weight: 700;
+ }
+ html.rb-enhanced .rb-sheet-close { min-width: 44px; min-height: 44px; font-size: 1.4rem; }
+ html.rb-enhanced .rb-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: block;
+  background: rgba(3, 10, 20, .66);
+  backdrop-filter: blur(3px);
+ }
+ html.rb-enhanced .rb-fun:not([hidden]) {
+  position: fixed !important;
+  inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 1000 !important;
+  width: auto !important;
+  max-height: min(72vh, 560px) !important;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  border-radius: 20px !important;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .48) !important;
+ }
+ html.rb-enhanced form.rb-composer.rb-tray-open > .rb-tray {
+  position: fixed !important;
+  inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  width: auto !important;
+  max-height: min(72vh, 560px) !important;
+  overflow: auto !important;
+  border-radius: 20px !important;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .48) !important;
+ }
+ html.rb-enhanced .rb-tray button,
+ html.rb-enhanced .rb-fun button { min-height: 46px; }
+ html.rb-enhanced .rb-quick button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+ }
+ html.rb-enhanced .rb-search-clear,
+ html.rb-enhanced .rb-filter-reset,
+ html.rb-enhanced .rb-retry { min-width: 44px; min-height: 44px; }
+ html.rb-enhanced form.rb-composer > .rb-plus,
+ html.rb-enhanced form.rb-composer > .rb-fun-toggle,
+ html.rb-enhanced form.rb-composer > :is(#dm-send, #rb-g-send, button[type="submit"].primary) {
+  min-width: 46px !important;
+  min-height: 46px !important;
+ }
+ html.rb-enhanced #social #social-nav { transition: transform .2s ease; }
+}
+html.rb-enhanced.rb-nav-hidden #social #social-nav { transform: translateY(110%) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+ html.rb-enhanced,
+ html.rb-enhanced *,
+ html.rb-enhanced *::before,
+ html.rb-enhanced *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+ }
+ html.rb-enhanced .rb-progress-fill { transform: none !important; width: 100% !important; opacity: .65; }
+}

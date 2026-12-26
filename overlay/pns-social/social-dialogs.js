@@ -26,6 +26,8 @@
  const sameAuthor=(a,b)=>{try{return typeof window.rbSameRenderedAuthor==='function'&&window.rbSameRenderedAuthor(a,b)===true}catch{return false}};
  const group=host=>{let prev=null;for(const el of host.children){if(!el.matches(MSG)){prev=null;continue;}
    const same=!!prev&&sameAuthor(prev,el);el.classList.toggle('rb-cont',same);el.classList.remove('rb-more');if(same)prev.classList.add('rb-more');prev=el;}};
- for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(!host)continue;
-  new MutationObserver(()=>group(host)).observe(host,{childList:true});group(host);}
+ const groupHosts=()=>{for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host)group(host);}};
+ const groupObserver=new MutationObserver(groupHosts);
+ for(const id of['dm-list','rb-g-history','rb-sc-history']){const host=$(id);if(host)groupObserver.observe(host,{childList:true});}
+ groupHosts();
 })();

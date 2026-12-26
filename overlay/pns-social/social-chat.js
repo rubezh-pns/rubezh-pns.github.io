@@ -4,6 +4,7 @@
  const SIZES=['m','l','xl'];
  try{const s=localStorage.getItem(KEY);if(SIZES.includes(s))root.dataset.rbChatSize=s;}catch{}
  const grow=t=>{t.style.height='auto';if(t.scrollHeight)t.style.height=Math.min(t.scrollHeight+2,140)+'px';};
+ if(typeof window.rbComposerFit!=='function')window.rbComposerFit=id=>{const field=$(id);if(field)grow(field);};
  const submit=(form,send)=>{if(!send||send.disabled)return false;
   if(typeof form.requestSubmit==='function'){try{form.requestSubmit(send);return true;}catch{}}
   send.click();return true;
