@@ -21,8 +21,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download pages-release-timezone-v210-20261228 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
-          echo '0676a0be62a1a947b908b807a6029c1f5e8b4118c4112595bc2448108a0d6bc1  rubezh-public-pages.zip' | sha256sum --check --strict
+          gh release download pages-chat-find-v211-20261228 --repo rubezh-pns/rubezh-pns.github.io --pattern rubezh-public-pages.zip
+          echo '179eec3aaf79bc811c88f94ca37d6e2df1ae919592a16a189229825021a7101f  rubezh-public-pages.zip' | sha256sum --check --strict
           python3 - <<'PY'
           from pathlib import Path, PurePosixPath
           import stat, zipfile
